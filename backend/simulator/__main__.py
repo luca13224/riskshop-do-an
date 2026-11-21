@@ -49,7 +49,14 @@ def main() -> int:
                         help="mọi luật đều trừ điểm tin cậy (bộ luật v3, bỏ danh sách loại trừ của v3.1)")
     parser.add_argument("--no-control", action="store_true",
                         help="baseline B0 chạy thật: tắt mọi luật và lớp điểm tin cậy, đo thiệt hại khi không kiểm soát")
+    parser.add_argument("--threshold-offset", type=int, default=0, metavar="DELTA",
+                        help="dời mọi ngưỡng điểm của ma trận quyết định DELTA điểm (chạy thật điểm hoạt động)")
+    parser.add_argument("--sweep", action="store_true",
+                        help="sau khi chạy, phát lại quyết định với nhiều mức dời ngưỡng (đường PR, chỉ dùng trên dev)")
     args = parser.parse_args()
+    if args.sweep and args.dataset.startswith("test"):
+        print("Quét ngưỡng chỉ làm trên tập dev: chọn ngưỡng bằng tập test là học thuộc tập test.", file=sys.stderr)
+        return 1
     if args.no_control:
         from app.modules.risk.seed import RULES
         args.disable_rule = [r["code"] for r in RULES]
@@ -67,7 +74,7 @@ def main() -> int:
     session_factory = sessionmaker(bind=make_engine(url), autoflush=False, expire_on_commit=False)
     result = run(session_factory, args.dataset, args.seed, args.scale, disable_rules=tuple(args.disable_rule),
                  no_trust=args.no_trust, trust_all_rules=args.trust_all_rules,
-                 no_control=args.no_control)
+                 no_control=args.no_control, threshold_offset=args.threshold_offset)
 
     out_dir = report_dir(args.dataset)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -80,9 +87,18 @@ def main() -> int:
         stem += "_no-trust"
     if args.trust_all_rules:
         stem += "_trust-all-rules"
+    if args.threshold_offset:
+        stem += f"_offset{args.threshold_offset:+d}"
     (out_dir / f"{stem}.json").write_text(json.dumps(result, ensure_ascii=False, indent=2, default=str),
                                              encoding="utf-8")
     (out_dir / f"{stem}.md").write_text(render_markdown(result), encoding="utf-8")
+    if args.sweep:
+        from simulator.sweep import sweep
+        with session_factory() as db:
+            sw = {"dataset": args.dataset, "seed": args.seed, "rules_fingerprint": result["rules_fingerprint"],
+                  **sweep(db, result["run_id"])}
+        (out_dir / f"{stem}_sweep.json").write_text(json.dumps(sw, ensure_ascii=False, indent=2), encoding="utf-8")
+        print(f"Quét ngưỡng: {len(sw['rows'])} điểm, phát lại khớp {sw['replay_agreement']} quyết định thật")
     m = result
     print(f"Precision {m['precision']['value']} · Recall {m['recall']['value']} · F1 {m['f1']} · "
           f"FPR {m['fpr']['value']} · Accuracy {m['accuracy']}")

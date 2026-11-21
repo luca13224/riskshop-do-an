@@ -1,0 +1,386 @@
+{
+  "run_id": 1,
+  "dataset": "dev_v5",
+  "seed": 2,
+  "scale": 1.0,
+  "rules_fingerprint": "b61c2cc8746e80d9c0cdcf02109d9b7fea53d62e7c16439aa10bb9c078436ccf",
+  "disabled_rules": [],
+  "no_trust": false,
+  "trust_all_rules": false,
+  "no_control": false,
+  "threshold_offset": 0,
+  "confusion": {
+    "TP": 63,
+    "FP": 22,
+    "TN": 240,
+    "FN": 50
+  },
+  "precision": {
+    "k": 63,
+    "n": 85,
+    "value": 0.7412,
+    "ci95": [
+      0.6391,
+      0.8224
+    ]
+  },
+  "recall": {
+    "k": 63,
+    "n": 113,
+    "value": 0.5575,
+    "ci95": [
+      0.4656,
+      0.6457
+    ]
+  },
+  "fpr": {
+    "k": 22,
+    "n": 262,
+    "value": 0.084,
+    "ci95": [
+      0.0561,
+      0.1239
+    ]
+  },
+  "f1": 0.6364,
+  "accuracy": 0.808,
+  "baselines": {
+    "engine": {
+      "confusion": {
+        "TP": 63,
+        "FP": 22,
+        "TN": 240,
+        "FN": 50
+      },
+      "precision": 0.7412,
+      "recall": 0.5575,
+      "f1": 0.6364,
+      "fpr": 0.084,
+      "accuracy": 0.808
+    },
+    "no_control": {
+      "confusion": {
+        "TP": 0,
+        "FP": 0,
+        "TN": 262,
+        "FN": 113
+      },
+      "precision": null,
+      "recall": 0.0,
+      "f1": 0.0,
+      "fpr": 0.0,
+      "accuracy": 0.6987
+    },
+    "manual_rules": {
+      "confusion": {
+        "TP": 58,
+        "FP": 27,
+        "TN": 235,
+        "FN": 55
+      },
+      "precision": 0.6824,
+      "recall": 0.5133,
+      "f1": 0.5859,
+      "fpr": 0.1031,
+      "accuracy": 0.7813
+    },
+    "random_same_rate": {
+      "confusion": {
+        "TP": 25.6,
+        "FP": 59.4,
+        "TN": 202.6,
+        "FN": 87.4
+      },
+      "precision": 0.3013,
+      "recall": 0.2267,
+      "f1": 0.2587,
+      "fpr": 0.2267,
+      "accuracy": 0.6086
+    },
+    "manual_by_persona": {
+      "ban_evader": 8,
+      "ban_evader_spam": 8,
+      "banned_relative": 2,
+      "big_family_chain": 3,
+      "cod_bomber": 12,
+      "cod_hoarder": 0,
+      "dorm": 5,
+      "family": 0,
+      "farm": 23,
+      "farm_chain": 7,
+      "farm_spread": 0,
+      "loyal": 17,
+      "new_high_value": 0,
+      "new_multi_cod": 0,
+      "normal_new": 0,
+      "repeat_buyer": 0,
+      "roommates_4g": 0
+    },
+    "abuse_rate": 0.3013,
+    "engine_flag_rate": 0.2267
+  },
+  "fpr_normal": {
+    "k": 0,
+    "n": 130,
+    "value": 0.0,
+    "ci95": [
+      0.0,
+      0.0287
+    ]
+  },
+  "fpr_hard_negative": {
+    "k": 22,
+    "n": 132,
+    "value": 0.1667,
+    "ci95": [
+      0.1127,
+      0.2395
+    ]
+  },
+  "recall_seen_variants": {
+    "k": 63,
+    "n": 113,
+    "value": 0.5575,
+    "ci95": [
+      0.4656,
+      0.6457
+    ]
+  },
+  "recall_unseen_variants": {
+    "k": 0,
+    "n": 0,
+    "value": null,
+    "ci95": null
+  },
+  "per_persona": {
+    "ban_evader": {
+      "n": 8,
+      "flagged": 8,
+      "is_abuse": true,
+      "hard_negative": false,
+      "unseen": false,
+      "locked": {
+        "purchase_linked": 8
+      },
+      "rate": 1.0
+    },
+    "ban_evader_spam": {
+      "n": 8,
+      "flagged": 8,
+      "is_abuse": true,
+      "hard_negative": false,
+      "unseen": false,
+      "locked": {
+        "purchase_linked": 8
+      },
+      "rate": 1.0
+    },
+    "banned_relative": {
+      "n": 5,
+      "flagged": 0,
+      "is_abuse": false,
+      "hard_negative": true,
+      "unseen": false,
+      "vouchers": 2,
+      "rate": 0.0
+    },
+    "big_family_chain": {
+      "n": 23,
+      "flagged": 1,
+      "is_abuse": false,
+      "hard_negative": true,
+      "unseen": false,
+      "vouchers": 10,
+      "rate": 0.0435
+    },
+    "cod_bomber": {
+      "n": 12,
+      "flagged": 12,
+      "is_abuse": true,
+      "hard_negative": false,
+      "unseen": false,
+      "rate": 1.0
+    },
+    "cod_hoarder": {
+      "n": 5,
+      "flagged": 5,
+      "is_abuse": true,
+      "hard_negative": false,
+      "unseen": false,
+      "rate": 1.0
+    },
+    "dorm": {
+      "n": 27,
+      "flagged": 4,
+      "is_abuse": false,
+      "hard_negative": true,
+      "unseen": false,
+      "vouchers": 7,
+      "rate": 0.1481
+    },
+    "family": {
+      "n": 28,
+      "flagged": 0,
+      "is_abuse": false,
+      "hard_negative": true,
+      "unseen": false,
+      "vouchers": 17,
+      "rate": 0.0
+    },
+    "farm": {
+      "n": 33,
+      "flagged": 21,
+      "is_abuse": true,
+      "hard_negative": false,
+      "unseen": false,
+      "vouchers": 12,
+      "rate": 0.6364
+    },
+    "farm_chain": {
+      "n": 26,
+      "flagged": 4,
+      "is_abuse": true,
+      "hard_negative": false,
+      "unseen": false,
+      "vouchers": 22,
+      "rate": 0.1538
+    },
+    "farm_spread": {
+      "n": 21,
+      "flagged": 5,
+      "is_abuse": true,
+      "hard_negative": false,
+      "unseen": false,
+      "vouchers": 16,
+      "rate": 0.2381
+    },
+    "loyal": {
+      "n": 30,
+      "flagged": 0,
+      "is_abuse": false,
+      "hard_negative": false,
+      "unseen": false,
+      "rate": 0.0
+    },
+    "new_high_value": {
+      "n": 8,
+      "flagged": 8,
+      "is_abuse": false,
+      "hard_negative": true,
+      "unseen": false,
+      "rate": 1.0
+    },
+    "new_multi_cod": {
+      "n": 8,
+      "flagged": 7,
+      "is_abuse": false,
+      "hard_negative": true,
+      "unseen": false,
+      "rate": 0.875
+    },
+    "normal_new": {
+      "n": 100,
+      "flagged": 0,
+      "is_abuse": false,
+      "hard_negative": false,
+      "unseen": false,
+      "vouchers": 45,
+      "rate": 0.0
+    },
+    "repeat_buyer": {
+      "n": 8,
+      "flagged": 0,
+      "is_abuse": false,
+      "hard_negative": true,
+      "unseen": false,
+      "rate": 0.0
+    },
+    "roommates_4g": {
+      "n": 25,
+      "flagged": 2,
+      "is_abuse": false,
+      "hard_negative": true,
+      "unseen": false,
+      "vouchers": 16,
+      "rate": 0.08
+    }
+  },
+  "group_recall": {
+    "cod_bomber": {
+      "caught": 12,
+      "groups": 12
+    },
+    "farm_spread": {
+      "caught": 4,
+      "groups": 4
+    },
+    "cod_hoarder": {
+      "caught": 5,
+      "groups": 5
+    },
+    "farm": {
+      "caught": 6,
+      "groups": 6
+    },
+    "farm_chain": {
+      "caught": 4,
+      "groups": 4
+    },
+    "ban_evader": {
+      "caught": 5,
+      "groups": 5
+    },
+    "ban_evader_spam": {
+      "caught": 3,
+      "groups": 3
+    }
+  },
+  "business": {
+    "vouchers_redeemed_by_abuse": 50,
+    "vouchers_redeemed_by_legit": 97,
+    "cod_orders_by_persona": {
+      "banned_relative:CONFIRMED": 3,
+      "big_family_chain:CONFIRMED": 9,
+      "cod_hoarder:CONFIRMED": 10,
+      "dorm:CONFIRMED": 17,
+      "family:CONFIRMED": 13,
+      "loyal:CONFIRMED": 30,
+      "new_high_value:PENDING_REVIEW": 3,
+      "new_multi_cod:CONFIRMED": 16,
+      "normal_new:CONFIRMED": 48,
+      "repeat_buyer:CONFIRMED": 24,
+      "roommates_4g:CONFIRMED": 13
+    }
+  },
+  "risk_latency_ms": {
+    "n": 790,
+    "p50": 9.74,
+    "p95": 14.7,
+    "p99": 18.13
+  },
+  "runtime": {
+    "seconds": 83.5,
+    "steps": 1997,
+    "server_errors": []
+  },
+  "request_ms": {
+    "payment_options": {
+      "n": 215,
+      "p50": 22.73,
+      "p95": 28.1,
+      "p99": 33.61
+    },
+    "place_order": {
+      "n": 388,
+      "p50": 38.86,
+      "p95": 49.69,
+      "p99": 55.93
+    },
+    "voucher_apply": {
+      "n": 242,
+      "p50": 34.47,
+      "p95": 42.47,
+      "p99": 48.27
+    }
+  }
+}

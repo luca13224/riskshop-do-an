@@ -143,7 +143,7 @@ def _rules_fingerprint(db: Session) -> str:
 
 
 def _prepare(db: Session, disable_rules: tuple[str, ...] = (), no_trust: bool = False,
-             trust_all_rules: bool = False) -> dict[str, Product]:
+             trust_all_rules: bool = False, threshold_offset: int = 0) -> dict[str, Product]:
     _wipe(db)
     catalog_seed.seed(db)
     promotion_seed.seed(db)
@@ -167,6 +167,11 @@ def _prepare(db: Session, disable_rules: tuple[str, ...] = (), no_trust: bool = 
             if "trust" in pol.thresholds:
                 trust = {k: v for k, v in pol.thresholds["trust"].items() if k != "exclude_rules"}
                 pol.thresholds = {**pol.thresholds, "trust": trust}
+    # Dời mọi ngưỡng điểm của ma trận quyết định Δ điểm (chạy thật điểm hoạt động chọn từ quét ngưỡng)
+    if threshold_offset:
+        from simulator.sweep import shift_thresholds
+        for pol in db.scalars(select(DecisionPolicy).where(DecisionPolicy.is_active.is_(True))):
+            pol.thresholds = shift_thresholds(pol.thresholds, threshold_offset)
     db.execute(text("UPDATE products SET stock = 100000"))  # mô phỏng không đo chuyện hết hàng
     db.commit()
     risk_service.invalidate_rule_cache()  # vừa tắt luật / đổi ngưỡng trực tiếp trong CSDL
@@ -175,10 +180,10 @@ def _prepare(db: Session, disable_rules: tuple[str, ...] = (), no_trust: bool = 
 
 def run(session_factory: Callable[[], Session], dataset: str, seed: int, scale: float = 1.0,
         progress: Callable[[str], None] = print, disable_rules: tuple[str, ...] = (), no_trust: bool = False,
-        trust_all_rules: bool = False, no_control: bool = False) -> dict:
+        trust_all_rules: bool = False, no_control: bool = False, threshold_offset: int = 0) -> dict:
     rng = random.Random(seed)
     db = session_factory()
-    skus = _prepare(db, disable_rules, no_trust, trust_all_rules)
+    skus = _prepare(db, disable_rules, no_trust, trust_all_rules, threshold_offset)
 
     def _get_db():
         s = session_factory()
@@ -211,7 +216,8 @@ def run(session_factory: Callable[[], Session], dataset: str, seed: int, scale: 
         sim_run = SimRun(dataset=dataset, seed=seed, rules_fingerprint=_rules_fingerprint(db),
                          config={"scale": scale, "groups": len(groups), "accounts": len(accounts),
                                  "disabled_rules": list(disable_rules), "no_trust": no_trust,
-                                 "trust_all_rules": trust_all_rules, "no_control": no_control})
+                                 "trust_all_rules": trust_all_rules, "no_control": no_control,
+                                 "threshold_offset": threshold_offset})
         db.add(sim_run)
         db.commit()
         progress(f"Dân số: {len(accounts)} tài khoản trong {len(groups)} nhóm. Đang chạy hành vi…")
@@ -245,7 +251,8 @@ def run(session_factory: Callable[[], Session], dataset: str, seed: int, scale: 
         db.commit()
         return {"run_id": sim_run.id, "dataset": dataset, "seed": seed, "scale": scale,
                 "rules_fingerprint": sim_run.rules_fingerprint, "disabled_rules": list(disable_rules),
-                "no_trust": no_trust, "trust_all_rules": trust_all_rules, "no_control": no_control, **metrics}
+                "no_trust": no_trust, "trust_all_rules": trust_all_rules, "no_control": no_control,
+                "threshold_offset": threshold_offset, **metrics}
     finally:
         risk_service._linked_enforcement = linked_enforcement
         if previous is None:

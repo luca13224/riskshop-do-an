@@ -71,7 +71,7 @@ Mỗi module nghiệp vụ trong `app/modules/<tên>/` theo cùng một khuôn:
 | `migrations/` | Lịch sử thay đổi cấu trúc CSDL (Alembic) |
 | `worker/main.py` | Tiến trình nền chạy việc trong hàng đợi |
 | `tests/` | Test tự động (pytest), chạy trên CSDL test riêng |
-| `simulator/` | Bộ mô phỏng: `personas.py` (nhóm khách giả lập, bộ dữ liệu dev / test v1–v5), `runner.py` (chạy qua API thật, chấm kết quả), `baselines.py` (so với cách làm đơn giản), `report.py` (viết báo cáo), `trust_report.py` (phân bố điểm tin cậy), `history.py` (tạo lịch sử 14 ngày cho CSDL demo) |
+| `simulator/` | Bộ mô phỏng: `personas.py` (nhóm khách giả lập, bộ dữ liệu dev / test v1–v5), `runner.py` (chạy qua API thật, chấm kết quả), `baselines.py` (so với cách làm đơn giản), `report.py` (viết báo cáo), `trust_report.py` (phân bố điểm tin cậy), `history.py` (tạo lịch sử 14 ngày cho CSDL demo), `sweep.py` (phát lại quyết định với ngưỡng dời Δ, đường PR, chỉ trên dev), `sweep_report.py` (gộp nhiều seed, chọn điểm hoạt động, vẽ SVG) |
 | `scripts/load_test.py` | Đo độ trễ khi nhiều người đặt hàng cùng lúc (O5) |
 | `scripts/audit_check.py` | Kiểm tra tính giải thích được và audit của quyết định (O6) |
 | `scripts/demo_attack.py` | Gửi tấn công mẫu cho buổi demo (cảnh 5c, 5e) |

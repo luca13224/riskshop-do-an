@@ -1,0 +1,432 @@
+{
+  "run_id": 1,
+  "dataset": "test_v5",
+  "seed": 13,
+  "scale": 1.0,
+  "rules_fingerprint": "634cea121dc9909a49769685d863e30e4fc6fa55d03c08801329d9dfe77ab419",
+  "disabled_rules": [],
+  "no_trust": false,
+  "trust_all_rules": false,
+  "no_control": false,
+  "threshold_offset": 5,
+  "confusion": {
+    "TP": 75,
+    "FP": 25,
+    "TN": 368,
+    "FN": 169
+  },
+  "precision": {
+    "k": 75,
+    "n": 100,
+    "value": 0.75,
+    "ci95": [
+      0.657,
+      0.8245
+    ]
+  },
+  "recall": {
+    "k": 75,
+    "n": 244,
+    "value": 0.3074,
+    "ci95": [
+      0.2528,
+      0.3679
+    ]
+  },
+  "fpr": {
+    "k": 25,
+    "n": 393,
+    "value": 0.0636,
+    "ci95": [
+      0.0435,
+      0.0922
+    ]
+  },
+  "f1": 0.436,
+  "accuracy": 0.6954,
+  "baselines": {
+    "engine": {
+      "confusion": {
+        "TP": 75,
+        "FP": 25,
+        "TN": 368,
+        "FN": 169
+      },
+      "precision": 0.75,
+      "recall": 0.3074,
+      "f1": 0.436,
+      "fpr": 0.0636,
+      "accuracy": 0.6954
+    },
+    "no_control": {
+      "confusion": {
+        "TP": 0,
+        "FP": 0,
+        "TN": 393,
+        "FN": 244
+      },
+      "precision": null,
+      "recall": 0.0,
+      "f1": 0.0,
+      "fpr": 0.0,
+      "accuracy": 0.617
+    },
+    "manual_rules": {
+      "confusion": {
+        "TP": 85,
+        "FP": 60,
+        "TN": 333,
+        "FN": 159
+      },
+      "precision": 0.5862,
+      "recall": 0.3484,
+      "f1": 0.437,
+      "fpr": 0.1527,
+      "accuracy": 0.6562
+    },
+    "random_same_rate": {
+      "confusion": {
+        "TP": 38.3,
+        "FP": 61.7,
+        "TN": 331.3,
+        "FN": 205.7
+      },
+      "precision": 0.383,
+      "recall": 0.157,
+      "f1": 0.2227,
+      "fpr": 0.157,
+      "accuracy": 0.5802
+    },
+    "manual_by_persona": {
+      "ban_evader": 8,
+      "ban_evader_one_link": 0,
+      "ban_evader_spam": 10,
+      "banned_relative": 6,
+      "big_family_chain": 10,
+      "cod_bomber": 15,
+      "cod_hoarder": 0,
+      "dorm": 9,
+      "family": 0,
+      "farm": 30,
+      "farm_chain": 11,
+      "farm_chain_sparse": 11,
+      "farm_multi_drop": 0,
+      "farm_spread": 0,
+      "loyal": 35,
+      "new_high_value": 0,
+      "new_multi_cod": 0,
+      "normal_new": 0,
+      "repeat_buyer": 0,
+      "roommates_4g": 0
+    },
+    "abuse_rate": 0.383,
+    "engine_flag_rate": 0.157
+  },
+  "fpr_normal": {
+    "k": 0,
+    "n": 190,
+    "value": 0.0,
+    "ci95": [
+      0.0,
+      0.0198
+    ]
+  },
+  "fpr_hard_negative": {
+    "k": 25,
+    "n": 203,
+    "value": 0.1232,
+    "ci95": [
+      0.0848,
+      0.1755
+    ]
+  },
+  "recall_seen_variants": {
+    "k": 74,
+    "n": 165,
+    "value": 0.4485,
+    "ci95": [
+      0.3746,
+      0.5247
+    ]
+  },
+  "recall_unseen_variants": {
+    "k": 1,
+    "n": 79,
+    "value": 0.0127,
+    "ci95": [
+      0.0022,
+      0.0683
+    ]
+  },
+  "per_persona": {
+    "ban_evader": {
+      "n": 15,
+      "flagged": 15,
+      "is_abuse": true,
+      "hard_negative": false,
+      "unseen": false,
+      "locked": {
+        "purchase_linked": 15
+      },
+      "rate": 1.0
+    },
+    "ban_evader_one_link": {
+      "n": 6,
+      "flagged": 0,
+      "is_abuse": true,
+      "hard_negative": false,
+      "unseen": true,
+      "vouchers": 6,
+      "rate": 0.0
+    },
+    "ban_evader_spam": {
+      "n": 10,
+      "flagged": 10,
+      "is_abuse": true,
+      "hard_negative": false,
+      "unseen": false,
+      "locked": {
+        "purchase_linked": 10
+      },
+      "rate": 1.0
+    },
+    "banned_relative": {
+      "n": 8,
+      "flagged": 0,
+      "is_abuse": false,
+      "hard_negative": true,
+      "unseen": false,
+      "vouchers": 6,
+      "rate": 0.0
+    },
+    "big_family_chain": {
+      "n": 40,
+      "flagged": 6,
+      "is_abuse": false,
+      "hard_negative": true,
+      "unseen": false,
+      "vouchers": 9,
+      "rate": 0.15
+    },
+    "cod_bomber": {
+      "n": 15,
+      "flagged": 9,
+      "is_abuse": true,
+      "hard_negative": false,
+      "unseen": false,
+      "rate": 0.6
+    },
+    "cod_hoarder": {
+      "n": 6,
+      "flagged": 4,
+      "is_abuse": true,
+      "hard_negative": false,
+      "unseen": false,
+      "rate": 0.6667
+    },
+    "dorm": {
+      "n": 33,
+      "flagged": 7,
+      "is_abuse": false,
+      "hard_negative": true,
+      "unseen": false,
+      "vouchers": 8,
+      "rate": 0.2121
+    },
+    "family": {
+      "n": 47,
+      "flagged": 0,
+      "is_abuse": false,
+      "hard_negative": true,
+      "unseen": false,
+      "vouchers": 33,
+      "rate": 0.0
+    },
+    "farm": {
+      "n": 49,
+      "flagged": 24,
+      "is_abuse": true,
+      "hard_negative": false,
+      "unseen": false,
+      "vouchers": 25,
+      "rate": 0.4898
+    },
+    "farm_chain": {
+      "n": 38,
+      "flagged": 0,
+      "is_abuse": true,
+      "hard_negative": false,
+      "unseen": false,
+      "vouchers": 38,
+      "rate": 0.0
+    },
+    "farm_chain_sparse": {
+      "n": 36,
+      "flagged": 0,
+      "is_abuse": true,
+      "hard_negative": false,
+      "unseen": true,
+      "vouchers": 36,
+      "rate": 0.0
+    },
+    "farm_multi_drop": {
+      "n": 37,
+      "flagged": 1,
+      "is_abuse": true,
+      "hard_negative": false,
+      "unseen": true,
+      "vouchers": 36,
+      "rate": 0.027
+    },
+    "farm_spread": {
+      "n": 32,
+      "flagged": 12,
+      "is_abuse": true,
+      "hard_negative": false,
+      "unseen": false,
+      "vouchers": 20,
+      "rate": 0.375
+    },
+    "loyal": {
+      "n": 40,
+      "flagged": 0,
+      "is_abuse": false,
+      "hard_negative": false,
+      "unseen": false,
+      "rate": 0.0
+    },
+    "new_high_value": {
+      "n": 10,
+      "flagged": 2,
+      "is_abuse": false,
+      "hard_negative": true,
+      "unseen": false,
+      "rate": 0.2
+    },
+    "new_multi_cod": {
+      "n": 12,
+      "flagged": 4,
+      "is_abuse": false,
+      "hard_negative": true,
+      "unseen": false,
+      "rate": 0.3333
+    },
+    "normal_new": {
+      "n": 150,
+      "flagged": 0,
+      "is_abuse": false,
+      "hard_negative": false,
+      "unseen": false,
+      "vouchers": 76,
+      "rate": 0.0
+    },
+    "repeat_buyer": {
+      "n": 10,
+      "flagged": 0,
+      "is_abuse": false,
+      "hard_negative": true,
+      "unseen": false,
+      "rate": 0.0
+    },
+    "roommates_4g": {
+      "n": 43,
+      "flagged": 6,
+      "is_abuse": false,
+      "hard_negative": true,
+      "unseen": false,
+      "vouchers": 24,
+      "rate": 0.1395
+    }
+  },
+  "group_recall": {
+    "cod_bomber": {
+      "caught": 9,
+      "groups": 15
+    },
+    "cod_hoarder": {
+      "caught": 4,
+      "groups": 6
+    },
+    "farm_chain_sparse": {
+      "caught": 0,
+      "groups": 4
+    },
+    "farm_chain": {
+      "caught": 0,
+      "groups": 5
+    },
+    "farm": {
+      "caught": 7,
+      "groups": 8
+    },
+    "farm_multi_drop": {
+      "caught": 1,
+      "groups": 5
+    },
+    "farm_spread": {
+      "caught": 5,
+      "groups": 5
+    },
+    "ban_evader_spam": {
+      "caught": 4,
+      "groups": 4
+    },
+    "ban_evader_one_link": {
+      "caught": 0,
+      "groups": 6
+    },
+    "ban_evader": {
+      "caught": 8,
+      "groups": 8
+    }
+  },
+  "business": {
+    "vouchers_redeemed_by_abuse": 161,
+    "vouchers_redeemed_by_legit": 156,
+    "cod_orders_by_persona": {
+      "banned_relative:CONFIRMED": 4,
+      "big_family_chain:CONFIRMED": 18,
+      "cod_bomber:CONFIRMED": 6,
+      "cod_hoarder:CONFIRMED": 18,
+      "dorm:CONFIRMED": 14,
+      "family:CONFIRMED": 16,
+      "loyal:CONFIRMED": 40,
+      "new_high_value:CONFIRMED": 8,
+      "new_multi_cod:CONFIRMED": 33,
+      "normal_new:CONFIRMED": 76,
+      "repeat_buyer:CONFIRMED": 40,
+      "roommates_4g:CONFIRMED": 22
+    }
+  },
+  "risk_latency_ms": {
+    "n": 1381,
+    "p50": 10.18,
+    "p95": 15.75,
+    "p99": 20.02
+  },
+  "runtime": {
+    "seconds": 144.2,
+    "steps": 3409,
+    "server_errors": []
+  },
+  "request_ms": {
+    "voucher_apply": {
+      "n": 453,
+      "p50": 35.23,
+      "p95": 44.94,
+      "p99": 51.16
+    },
+    "payment_options": {
+      "n": 314,
+      "p50": 22.96,
+      "p95": 27.7,
+      "p99": 29.97
+    },
+    "place_order": {
+      "n": 695,
+      "p50": 39.21,
+      "p95": 50.77,
+      "p99": 57.82
+    }
+  }
+}

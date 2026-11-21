@@ -17,7 +17,8 @@ Chạy trên CSDL riêng `riskshop_test` (xóa sạch trước mỗi test), qua 
 - Danh sách tài khoản bị khóa: trạng thái đang hiệu lực / hết hạn / đã gỡ, lọc, che email, gỡ khóa hiện người gỡ, khách bị chặn (`test_restriction_list.py`).
 - Bộ nhớ đệm luật và ngưỡng: dùng bản cũ trong thời hạn, làm mới khi hết hạn hoặc khi bị xóa (`test_rule_cache.py`).
 - Chạy thử luật trên quyết định cũ: không đổi tham số thì không đổi gì và phát lại khớp 100%; giảm điểm thì đúng lượt bị nới; chỉ đọc; khách bị chặn (`test_backtest.py`).
-- Lần chạy gần nhất: **222 test qua** (2026-11-19).
+- Quét ngưỡng: dời ngưỡng đúng, không đụng phần điểm tin cậy, kẹp trong 0–101, Δ = 0 cho đúng quyết định của engine (`test_sweep.py`).
+- Lần chạy gần nhất: **226 test qua** (2026-11-21).
 
 ## 2. Thực nghiệm mô phỏng (`backend/simulator`)
 ```
@@ -51,6 +52,50 @@ Chi tiết và KTC 95%: [dev](thuc_nghiem/mo_phong/v1/dev_seed1_scale1.md), [tes
 - Bùng hàng COD chỉ bắt được ~50–67%: kẻ có lịch sử ngắn (dưới 3 đơn) chưa đủ dữ liệu cho luật tỉ lệ thất bại.
 - Quyết định 2026-10-30: giữ bộ luật v1, các điểm yếu trên trình bày là giới hạn và hướng phát triển (đồ thị liên kết tài khoản, ML).
 - Sau lần chạy test, không chỉnh luật dựa trên kết quả này. Nếu sửa luật, phải sinh tập test mới (seed khác) để đánh giá lại.
+
+## 3q. Chọn ngưỡng bằng đường precision–recall, báo FPR tại điểm hoạt động (2026-11-21, theo yêu cầu GVHD, mục tiêu O4)
+Yêu cầu của GVHD (mốc 29/11): chốt ngưỡng bằng đường PR trên dev, báo FPR tại điểm hoạt động; FPR > 5% thì báo số thật kèm phân tích.
+
+**Cách làm.**
+- `backend/simulator/sweep.py` phát lại mọi quyết định của một lần chạy dev qua đúng hàm `decide()`, với 2 núm:
+  - Δ: dời mọi ngưỡng điểm của ma trận, từ −20 đến +60 điểm.
+  - s: hạ mức tin cậy tối thiểu để dùng mã, gồm 0, −10, −20, −30 và tắt hẳn lớp tin cậy.
+- Ở cấu hình gốc, phát lại khớp **100%** quyết định thật ở cả 3 seed.
+- Gộp 3 seed dev_v5 (1.122 tài khoản) bằng cách cộng số đếm.
+- Ba điểm ứng viên được chọn theo tiêu chí viết trước khi chạy test:
+  - **A:** ngưỡng hiện tại.
+  - **B:** recall giảm tối đa 10 điểm %, chọn FPR nhóm dễ nhầm thấp nhất. Kết quả B trùng A.
+  - **C:** trong các điểm có FPR ≤ 5%, chọn điểm có recall cao nhất. Kết quả là Δ = +5.
+- Luca chọn **A làm điểm chính, C làm điểm phụ**, khai báo trước. Mỗi cấu hình chạy test_v5 seed 13 **đúng một lần**.
+- Báo cáo quét: [quet_nguong_dev_v5.md](thuc_nghiem/nguong/quet_nguong_dev_v5.md), kèm đường PR và biểu đồ FPR theo Δ.
+
+**Hai định nghĩa FPR (báo cả hai, không đổi định nghĩa cho đẹp):**
+- **FPR (mọi can thiệp):** khách hợp lệ bị gỡ mã, ẩn COD, giữ hoặc chặn ít nhất một lần. Đây là định nghĩa dùng từ đầu.
+- **FPR nặng:** khách hợp lệ bị giữ đơn, chặn đơn hoặc khóa, tức không mua được ngay.
+
+| test_v5 seed 13 (637 tài khoản, 244 lạm dụng) | **A: ngưỡng hiện tại (chính)** | C: Δ = +5 (phụ) |
+|---|---|---|
+| Precision | 68,1% (98/144) | 75,0% (75/100) |
+| Recall tất cả | 40,2% (98/244) | 30,7% (75/244) |
+| Recall kiểu đã biết / biến thể chưa biết | 57,0% (94/165) / 5,1% (4/79) | 44,8% (74/165) / 1,3% (1/79) |
+| F1 | 50,5% | 43,6% |
+| **FPR (mọi can thiệp)** | **11,7% (46/393), KTC 95%: 8,9–15,3%** | **6,4% (25/393), KTC 95%: 4,4–9,2%** |
+| FPR khách thường / nhóm dễ nhầm | 0% (0/190) / 22,7% (46/203) | 0% / 12,3% (25/203) |
+| **FPR nặng (giữ / chặn / khóa)** | **0,5% (2/393), KTC 95%: 0,1–1,8%** | 0% (0/393) |
+
+Số liệu: [A](thuc_nghiem/mo_phong/v5/test_v5_seed13_scale1.md) ([đo hai định nghĩa](thuc_nghiem/mo_phong/v5/test_v5_seed13_scale1_measure.json)), [C](thuc_nghiem/mo_phong/v5/test_v5_seed13_scale1_offset+5.md) ([đo hai định nghĩa](thuc_nghiem/mo_phong/v5/test_v5_seed13_scale1_offset+5_measure.json)). A cùng dấu vân tay bộ luật với seed 12 (`b61c2cc8…`), C khác vì ngưỡng khác (`634cea12…`).
+
+### Đọc kết quả (trung thực)
+- **O4 (FPR ≤ 5%) chưa đạt ở cả hai điểm.** A: 11,7%. C: 6,4%. Ngay cả khi chọn ngưỡng để đạt 5% trên dev (4,9%), sang test vẫn vượt. Đúng như dự báo, vì trên dev C chỉ đạt sát nút.
+- **Chặn nhầm nặng thấp.** Khách hợp lệ bị giữ hoặc chặn đơn chỉ 0,5% (2 khách mới mua COD giá trị cao, đơn bị giữ chờ duyệt). Khách thường không bị can thiệp lần nào. Phần còn lại của FPR là **hạn chế nhẹ**: gỡ mã người mới, ẩn COD, yêu cầu trả trước. Khách vẫn mua được và có đường khiếu nại.
+- **Vì sao không dời ngưỡng để đạt 5%** (số đếm theo nhóm, dev gộp 3 seed):
+  - Từ A sang C, hệ thống mất 16/36 kẻ bùng hàng COD, 13/15 kẻ treo đơn COD và 12/12 tài khoản farm nối chuỗi.
+  - Đổi lại chỉ bớt chặn nhầm 16 khách mới mua COD giá trị cao và 13 khách mới đặt nhiều đơn COD.
+  - Lý do: R17 và R18 cho đúng +40 điểm, bằng ngưỡng hạn chế COD. Dời +5 tức là xóa tác dụng của ADR-014 và ADR-016.
+  - Trên test, C mất 9,5 điểm recall (từ 40,2% xuống 30,7%) để giảm 5,3 điểm FPR (từ 11,7% xuống 6,4%).
+- **FP còn lại không ngưỡng điểm nào gỡ được.** Ký túc xá, ở trọ chung 4G và đại gia đình chiếm 19/46 FP ở A, và vẫn còn nguyên cả 19 ở C. Lý do là họ dùng chung máy, Wi-Fi, địa chỉ giống hệt farm. Ngay cả khi điểm luật không bao giờ đủ ngưỡng (Δ = +101), lớp điểm tin cậy vẫn gắn cờ họ: FPR dev 3,9%, nhóm dễ nhầm 7,8%. Đây là giới hạn cố hữu của tín hiệu "dùng chung hạ tầng", không phải lỗi ngưỡng.
+- **Quyết định: giữ ngưỡng A.** Báo O4 là chưa đạt, kèm phân tích trên. Hướng giảm FPR mà không mất recall phải là **tín hiệu mới** phân biệt được nhà chung với farm (ví dụ hành vi mua thật, lịch sử giao hàng thành công), không phải dời ngưỡng.
+- Recall của kiểu đã biết ổn định qua các seed test (seed 12: 56,7%, seed 13: 57,0%). Recall chung thấp vì 79/244 tài khoản là biến thể chưa biết, gần như lọt hết. Giới hạn này đã nêu từ bộ luật v1.
 
 ## 3p. Sau ADR-017: cache luật + nhiều worker (2026-11-19, mục tiêu O5)
 Cùng máy, 4 worker uvicorn, `--spread` (mỗi người một sản phẩm, địa chỉ riêng: các lượt chấm điểm chạy song song thật), 3 lượt × 200 đơn mỗi mức. "Trước" chạy từ worktree của commit chưa có cache, "sau" là code hiện tại; chạy nối tiếp, không chạy gì khác song song.
