@@ -60,3 +60,15 @@ def test_ban_evaders_are_locked_but_relatives_are_not():
     evader, relative = m["per_persona"]["ban_evader"], m["per_persona"]["banned_relative"]
     assert evader["flagged"] == evader["n"] and evader.get("vouchers", 0) == 0
     assert "purchase_linked" not in relative.get("locked", {})
+
+
+def test_ablation_lock_switches_are_restored_and_effective():
+    """Ablation: tắt khóa kẻ né lệnh khóa thì không có lệnh khóa liên kết; chạy xong phải trả lại hàm gốc."""
+    from app.modules.risk import service as risk_service
+    from simulator.ablation import CONFIGS
+
+    linked, auto = risk_service._linked_enforcement, risk_service._auto_restrict
+    m = run(TestSession, "dev_v3", seed=3, scale=0.4, no_linked_lock=True, no_auto_lock=True)
+    assert "purchase_linked" not in m["per_persona"]["ban_evader"].get("locked", {})
+    assert risk_service._linked_enforcement is linked and risk_service._auto_restrict is auto
+    assert [c.name for c in CONFIGS] == ["b0", "v1", "v2", "v3", "v3.1", "v3.2", "v4", "v5"]

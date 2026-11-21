@@ -1,0 +1,579 @@
+{
+  "run_id": 1,
+  "dataset": "test_v5",
+  "seed": 14,
+  "scale": 1.0,
+  "rules_fingerprint": "b61c2cc8746e80d9c0cdcf02109d9b7fea53d62e7c16439aa10bb9c078436ccf",
+  "disabled_rules": [],
+  "no_trust": false,
+  "trust_all_rules": false,
+  "no_control": false,
+  "threshold_offset": 0,
+  "confusion": {
+    "TP": 117,
+    "FP": 28,
+    "TN": 351,
+    "FN": 143
+  },
+  "precision": {
+    "k": 117,
+    "n": 145,
+    "value": 0.8069,
+    "ci95": [
+      0.7351,
+      0.8629
+    ]
+  },
+  "recall": {
+    "k": 117,
+    "n": 260,
+    "value": 0.45,
+    "ci95": [
+      0.3907,
+      0.5108
+    ]
+  },
+  "fpr": {
+    "k": 28,
+    "n": 379,
+    "value": 0.0739,
+    "ci95": [
+      0.0516,
+      0.1047
+    ]
+  },
+  "f1": 0.5778,
+  "accuracy": 0.7324,
+  "baselines": {
+    "engine": {
+      "confusion": {
+        "TP": 117,
+        "FP": 28,
+        "TN": 351,
+        "FN": 143
+      },
+      "precision": 0.8069,
+      "recall": 0.45,
+      "f1": 0.5778,
+      "fpr": 0.0739,
+      "accuracy": 0.7324
+    },
+    "no_control": {
+      "confusion": {
+        "TP": 0,
+        "FP": 0,
+        "TN": 379,
+        "FN": 260
+      },
+      "precision": null,
+      "recall": 0.0,
+      "f1": 0.0,
+      "fpr": 0.0,
+      "accuracy": 0.5931
+    },
+    "manual_rules": {
+      "confusion": {
+        "TP": 108,
+        "FP": 47,
+        "TN": 332,
+        "FN": 152
+      },
+      "precision": 0.6968,
+      "recall": 0.4154,
+      "f1": 0.5205,
+      "fpr": 0.124,
+      "accuracy": 0.6886
+    },
+    "random_same_rate": {
+      "confusion": {
+        "TP": 59.0,
+        "FP": 86.0,
+        "TN": 293.0,
+        "FN": 201.0
+      },
+      "precision": 0.4069,
+      "recall": 0.2269,
+      "f1": 0.2914,
+      "fpr": 0.2269,
+      "accuracy": 0.5509
+    },
+    "manual_by_persona": {
+      "ban_evader": 15,
+      "ban_evader_one_link": 0,
+      "ban_evader_spam": 14,
+      "banned_relative": 6,
+      "big_family_chain": 4,
+      "cod_bomber": 15,
+      "cod_hoarder": 0,
+      "dorm": 4,
+      "family": 0,
+      "farm": 46,
+      "farm_chain": 13,
+      "farm_chain_sparse": 5,
+      "farm_multi_drop": 0,
+      "farm_spread": 0,
+      "loyal": 33,
+      "new_high_value": 0,
+      "new_multi_cod": 0,
+      "normal_new": 0,
+      "repeat_buyer": 0,
+      "roommates_4g": 0
+    },
+    "abuse_rate": 0.4069,
+    "engine_flag_rate": 0.2269
+  },
+  "fpr_normal": {
+    "k": 0,
+    "n": 190,
+    "value": 0.0,
+    "ci95": [
+      0.0,
+      0.0198
+    ]
+  },
+  "fpr_hard_negative": {
+    "k": 28,
+    "n": 189,
+    "value": 0.1481,
+    "ci95": [
+      0.1045,
+      0.2058
+    ]
+  },
+  "recall_seen_variants": {
+    "k": 115,
+    "n": 184,
+    "value": 0.625,
+    "ci95": [
+      0.5532,
+      0.6917
+    ]
+  },
+  "recall_unseen_variants": {
+    "k": 2,
+    "n": 76,
+    "value": 0.0263,
+    "ci95": [
+      0.0072,
+      0.091
+    ]
+  },
+  "per_persona": {
+    "ban_evader": {
+      "n": 17,
+      "flagged": 17,
+      "is_abuse": true,
+      "hard_negative": false,
+      "unseen": false,
+      "locked": {
+        "purchase_linked": 17
+      },
+      "rate": 1.0
+    },
+    "ban_evader_one_link": {
+      "n": 6,
+      "flagged": 0,
+      "is_abuse": true,
+      "hard_negative": false,
+      "unseen": true,
+      "vouchers": 6,
+      "rate": 0.0
+    },
+    "ban_evader_spam": {
+      "n": 14,
+      "flagged": 14,
+      "is_abuse": true,
+      "hard_negative": false,
+      "unseen": false,
+      "locked": {
+        "purchase_linked": 14
+      },
+      "rate": 1.0
+    },
+    "banned_relative": {
+      "n": 8,
+      "flagged": 0,
+      "is_abuse": false,
+      "hard_negative": true,
+      "unseen": false,
+      "vouchers": 6,
+      "rate": 0.0
+    },
+    "big_family_chain": {
+      "n": 38,
+      "flagged": 0,
+      "is_abuse": false,
+      "hard_negative": true,
+      "unseen": false,
+      "vouchers": 13,
+      "rate": 0.0
+    },
+    "cod_bomber": {
+      "n": 15,
+      "flagged": 15,
+      "is_abuse": true,
+      "hard_negative": false,
+      "unseen": false,
+      "rate": 1.0
+    },
+    "cod_hoarder": {
+      "n": 6,
+      "flagged": 6,
+      "is_abuse": true,
+      "hard_negative": false,
+      "unseen": false,
+      "rate": 1.0
+    },
+    "dorm": {
+      "n": 37,
+      "flagged": 5,
+      "is_abuse": false,
+      "hard_negative": true,
+      "unseen": false,
+      "vouchers": 10,
+      "rate": 0.1351
+    },
+    "family": {
+      "n": 38,
+      "flagged": 1,
+      "is_abuse": false,
+      "hard_negative": true,
+      "unseen": false,
+      "vouchers": 22,
+      "rate": 0.0263
+    },
+    "farm": {
+      "n": 60,
+      "flagged": 44,
+      "is_abuse": true,
+      "hard_negative": false,
+      "unseen": false,
+      "vouchers": 16,
+      "rate": 0.7333
+    },
+    "farm_chain": {
+      "n": 38,
+      "flagged": 5,
+      "is_abuse": true,
+      "hard_negative": false,
+      "unseen": false,
+      "vouchers": 33,
+      "rate": 0.1316
+    },
+    "farm_chain_sparse": {
+      "n": 34,
+      "flagged": 2,
+      "is_abuse": true,
+      "hard_negative": false,
+      "unseen": true,
+      "vouchers": 32,
+      "rate": 0.0588
+    },
+    "farm_multi_drop": {
+      "n": 36,
+      "flagged": 0,
+      "is_abuse": true,
+      "hard_negative": false,
+      "unseen": true,
+      "vouchers": 36,
+      "rate": 0.0
+    },
+    "farm_spread": {
+      "n": 34,
+      "flagged": 14,
+      "is_abuse": true,
+      "hard_negative": false,
+      "unseen": false,
+      "vouchers": 20,
+      "rate": 0.4118
+    },
+    "loyal": {
+      "n": 40,
+      "flagged": 0,
+      "is_abuse": false,
+      "hard_negative": false,
+      "unseen": false,
+      "rate": 0.0
+    },
+    "new_high_value": {
+      "n": 10,
+      "flagged": 10,
+      "is_abuse": false,
+      "hard_negative": true,
+      "unseen": false,
+      "rate": 1.0
+    },
+    "new_multi_cod": {
+      "n": 12,
+      "flagged": 9,
+      "is_abuse": false,
+      "hard_negative": true,
+      "unseen": false,
+      "rate": 0.75
+    },
+    "normal_new": {
+      "n": 150,
+      "flagged": 0,
+      "is_abuse": false,
+      "hard_negative": false,
+      "unseen": false,
+      "vouchers": 74,
+      "rate": 0.0
+    },
+    "repeat_buyer": {
+      "n": 10,
+      "flagged": 0,
+      "is_abuse": false,
+      "hard_negative": true,
+      "unseen": false,
+      "rate": 0.0
+    },
+    "roommates_4g": {
+      "n": 36,
+      "flagged": 3,
+      "is_abuse": false,
+      "hard_negative": true,
+      "unseen": false,
+      "vouchers": 22,
+      "rate": 0.0833
+    }
+  },
+  "group_recall": {
+    "cod_bomber": {
+      "caught": 15,
+      "groups": 15
+    },
+    "farm_spread": {
+      "caught": 5,
+      "groups": 5
+    },
+    "farm_chain": {
+      "caught": 5,
+      "groups": 5
+    },
+    "cod_hoarder": {
+      "caught": 6,
+      "groups": 6
+    },
+    "farm_multi_drop": {
+      "caught": 0,
+      "groups": 5
+    },
+    "farm": {
+      "caught": 8,
+      "groups": 8
+    },
+    "farm_chain_sparse": {
+      "caught": 2,
+      "groups": 4
+    },
+    "ban_evader": {
+      "caught": 8,
+      "groups": 8
+    },
+    "ban_evader_one_link": {
+      "caught": 0,
+      "groups": 6
+    },
+    "ban_evader_spam": {
+      "caught": 4,
+      "groups": 4
+    }
+  },
+  "business": {
+    "vouchers_redeemed_by_abuse": 143,
+    "vouchers_redeemed_by_legit": 147,
+    "cod_orders_by_persona": {
+      "banned_relative:CONFIRMED": 5,
+      "big_family_chain:CONFIRMED": 20,
+      "cod_hoarder:CONFIRMED": 12,
+      "dorm:CONFIRMED": 19,
+      "family:CONFIRMED": 15,
+      "loyal:CONFIRMED": 40,
+      "new_high_value:PENDING_REVIEW": 3,
+      "new_multi_cod:CONFIRMED": 24,
+      "normal_new:CONFIRMED": 68,
+      "repeat_buyer:CONFIRMED": 40,
+      "roommates_4g:CONFIRMED": 19
+    }
+  },
+  "risk_latency_ms": {
+    "n": 1328,
+    "p50": 10.22,
+    "p95": 15.87,
+    "p99": 20.01
+  },
+  "runtime": {
+    "seconds": 144.9,
+    "steps": 3407,
+    "server_errors": []
+  },
+  "request_ms": {
+    "voucher_apply": {
+      "n": 445,
+      "p50": 35.87,
+      "p95": 43.82,
+      "p99": 49.2
+    },
+    "payment_options": {
+      "n": 307,
+      "p50": 23.66,
+      "p95": 28.92,
+      "p99": 33.61
+    },
+    "place_order": {
+      "n": 652,
+      "p50": 40.74,
+      "p95": 51.81,
+      "p99": 57.43
+    }
+  },
+  "ablation": {
+    "config": {
+      "name": "v5",
+      "label": "v5: + R18 cụm nối chuỗi (ADR-016) = bộ luật hiện tại",
+      "rules": [
+        "VCH_NEW_ACCOUNT",
+        "DEV_MULTI_NEW_ACCOUNTS",
+        "ADDR_MULTI_ACCOUNTS",
+        "IP_MULTI_NEW_ACCOUNTS",
+        "VCH_VELOCITY",
+        "BOT_SPEED",
+        "COD_FAIL_RATE",
+        "COD_HIGH_VALUE_LOW_HISTORY",
+        "GOOD_HISTORY",
+        "COD_OPEN_ORDERS",
+        "ADDR_VOUCHER_RING",
+        "PHONE_MULTI_ACCOUNTS",
+        "ADDRESS_HOPPING",
+        "VOUCHER_SUBSIDY_HIGH",
+        "PROFITABLE_CUSTOMER",
+        "COD_OPEN_NEW_ACCOUNT",
+        "CLUSTER_CHAIN",
+        "LINKED_TO_BANNED"
+      ],
+      "trust": true,
+      "trust_all_rules": false,
+      "auto_lock": true,
+      "linked_lock": true,
+      "no_control": false
+    },
+    "any": {
+      "TP": 117,
+      "FP": 28,
+      "FN": 143,
+      "TN": 351,
+      "precision": 0.8069,
+      "recall": 0.45,
+      "f1": 0.5778,
+      "fpr": 0.0739,
+      "fpr_normal": 0.0,
+      "fpr_hard": 0.1481,
+      "recall_seen": 0.625,
+      "recall_unseen": 0.0263,
+      "fp_by_persona": {
+        "dorm": 5,
+        "family": 1,
+        "new_high_value": 10,
+        "new_multi_cod": 9,
+        "roommates_4g": 3
+      },
+      "tp_by_persona": {
+        "ban_evader": 17,
+        "ban_evader_spam": 14,
+        "cod_bomber": 15,
+        "cod_hoarder": 6,
+        "farm": 44,
+        "farm_chain": 5,
+        "farm_chain_sparse": 2,
+        "farm_spread": 14
+      },
+      "n_by_persona": {
+        "ban_evader": 17,
+        "ban_evader_one_link": 6,
+        "ban_evader_spam": 14,
+        "banned_relative": 8,
+        "big_family_chain": 38,
+        "cod_bomber": 15,
+        "cod_hoarder": 6,
+        "dorm": 37,
+        "family": 38,
+        "farm": 60,
+        "farm_chain": 38,
+        "farm_chain_sparse": 34,
+        "farm_multi_drop": 36,
+        "farm_spread": 34,
+        "loyal": 40,
+        "new_high_value": 10,
+        "new_multi_cod": 12,
+        "normal_new": 150,
+        "repeat_buyer": 10,
+        "roommates_4g": 36
+      },
+      "counts": {
+        "hard_fp": 28,
+        "hard_n": 189,
+        "normal_fp": 0,
+        "normal_n": 190,
+        "seen_tp": 115,
+        "seen_n": 184,
+        "unseen_tp": 2,
+        "unseen_n": 76
+      }
+    },
+    "severe": {
+      "TP": 31,
+      "FP": 3,
+      "FN": 229,
+      "TN": 376,
+      "precision": 0.9118,
+      "recall": 0.1192,
+      "f1": 0.2109,
+      "fpr": 0.0079,
+      "fpr_normal": 0.0,
+      "fpr_hard": 0.0159,
+      "recall_seen": 0.1685,
+      "recall_unseen": 0.0,
+      "fp_by_persona": {
+        "new_high_value": 3
+      },
+      "tp_by_persona": {
+        "ban_evader": 17,
+        "ban_evader_spam": 14
+      },
+      "n_by_persona": {
+        "ban_evader": 17,
+        "ban_evader_one_link": 6,
+        "ban_evader_spam": 14,
+        "banned_relative": 8,
+        "big_family_chain": 38,
+        "cod_bomber": 15,
+        "cod_hoarder": 6,
+        "dorm": 37,
+        "family": 38,
+        "farm": 60,
+        "farm_chain": 38,
+        "farm_chain_sparse": 34,
+        "farm_multi_drop": 36,
+        "farm_spread": 34,
+        "loyal": 40,
+        "new_high_value": 10,
+        "new_multi_cod": 12,
+        "normal_new": 150,
+        "repeat_buyer": 10,
+        "roommates_4g": 36
+      },
+      "counts": {
+        "hard_fp": 3,
+        "hard_n": 189,
+        "normal_fp": 0,
+        "normal_n": 190,
+        "seen_tp": 31,
+        "seen_n": 184,
+        "unseen_tp": 0,
+        "unseen_n": 76
+      }
+    },
+    "replay_agreement": 1.0
+  }
+}

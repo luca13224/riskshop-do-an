@@ -17,8 +17,9 @@ Chạy trên CSDL riêng `riskshop_test` (xóa sạch trước mỗi test), qua 
 - Danh sách tài khoản bị khóa: trạng thái đang hiệu lực / hết hạn / đã gỡ, lọc, che email, gỡ khóa hiện người gỡ, khách bị chặn (`test_restriction_list.py`).
 - Bộ nhớ đệm luật và ngưỡng: dùng bản cũ trong thời hạn, làm mới khi hết hạn hoặc khi bị xóa (`test_rule_cache.py`).
 - Chạy thử luật trên quyết định cũ: không đổi tham số thì không đổi gì và phát lại khớp 100%; giảm điểm thì đúng lượt bị nới; chỉ đọc; khách bị chặn (`test_backtest.py`).
+- Ablation: tắt khóa né khóa / cố đặt lặp có hiệu lực và trả lại hàm gốc sau khi chạy; đủ 8 cấu hình (`test_simulator.py`).
 - Quét ngưỡng: dời ngưỡng đúng, không đụng phần điểm tin cậy, kẹp trong 0–101, Δ = 0 cho đúng quyết định của engine (`test_sweep.py`).
-- Lần chạy gần nhất: **226 test qua** (2026-11-21).
+- Lần chạy gần nhất: **227 test qua** (2026-11-21).
 
 ## 2. Thực nghiệm mô phỏng (`backend/simulator`)
 ```
@@ -52,6 +53,41 @@ Chi tiết và KTC 95%: [dev](thuc_nghiem/mo_phong/v1/dev_seed1_scale1.md), [tes
 - Bùng hàng COD chỉ bắt được ~50–67%: kẻ có lịch sử ngắn (dưới 3 đơn) chưa đủ dữ liệu cho luật tỉ lệ thất bại.
 - Quyết định 2026-10-30: giữ bộ luật v1, các điểm yếu trên trình bày là giới hạn và hướng phát triển (đồ thị liên kết tài khoản, ML).
 - Sau lần chạy test, không chỉnh luật dựa trên kết quả này. Nếu sửa luật, phải sinh tập test mới (seed khác) để đánh giá lại.
+
+## 3r. Ablation bộ luật cùng seed, cùng dân số (2026-11-21, theo yêu cầu GVHD)
+GVHD nhận xét (mốc 06/12): các bảng v2 / v3 / v3.1 trước đây chạy khác seed nên không so được. Lần này `backend/simulator/ablation.py` chạy **8 cấu hình cộng dồn trên cùng một tập dữ liệu, cùng seed**. Mỗi dòng bằng dòng trên cộng một mốc ADR, nên chênh lệch giữa hai dòng liền nhau là đóng góp của mốc đó.
+
+Cách làm:
+- Hai cơ chế khóa không phải luật chấm điểm (cố đặt lặp: ADR-010; né lệnh khóa: ADR-011/013/015) được bật / tắt riêng.
+- Tham số luật là **bản hiện tại**. Ví dụ bậc R07 đã đổi ở ADR-014 thì mọi cấu hình đều dùng bậc mới. Bảng đo đóng góp của từng thành phần, không phục dựng nguyên trạng bộ luật cũ.
+- Đã chạy trên dev_v5 seed 1 và test_v5 seed 14 (seed mới). Trên test, mỗi cấu hình chạy đúng một lần; script từ chối chạy lại seed test đã dùng.
+- Cấu hình v5 trên dev ra đúng số của lần chạy thường (cùng dấu vân tay `b61c2cc8`), nên cách tắt / bật không làm sai lệch kết quả.
+
+| test_v5 seed 14 (260 lạm dụng, 379 hợp lệ) | Precision | Recall (đã biết / chưa biết) | F1 | FPR (KTC 95%) | FPR dễ nhầm | FPR nặng | Mã người mới bị gom |
+|---|---|---|---|---|---|---|---|
+| B0: không kiểm soát | – | 0% | 0% | 0% | 0% | 0% | 239 |
+| v1: R01–R10 | 83,7% | 29,6% (41,9% / 0%) | 43,8% | 4,0% (2,4–6,4%) | 7,9% | 0,8% | 177 |
+| v2: + R11 (ADR-008) | 82,7% | 35,0% (49,5% / 0%) | 49,2% | 5,0% (3,2–7,7%) | 10,1% | 0,8% | 163 |
+| v3: + R12–R15, điểm tin cậy, khóa cố đặt lặp (ADR-009, 010) | 82,7% | 35,0% | 49,2% | 5,0% | 10,1% | 0,8% | 163 |
+| v3.1: luật về đơn không trừ điểm tài khoản (ADR-012) | 82,7% | 35,0% | 49,2% | 5,0% | 10,1% | 0,8% | 163 |
+| v3.2: + R16, khóa kẻ né lệnh khóa (ADR-011, 013, 015) | 84,5% | 40,0% (56,5% / 0%) | 54,3% | 5,0% | 10,1% | 0,8% | 150 |
+| v4: + R17 treo đơn COD (ADR-014) | 79,7% | 42,3% (59,8% / 0%) | 55,3% | 7,4% (5,2–10,5%) | 14,8% | 0,8% | 150 |
+| **v5: + R18 cụm nối chuỗi (ADR-016), hiện tại** | **80,7%** | **45,0% (62,5% / 2,6%)** | **57,8%** | **7,4%** | 14,8% | **0,8%** | **143** |
+
+Bảng đầy đủ kèm số bắt được / bắt nhầm theo từng nhóm: [test seed 14](thuc_nghiem/ablation/ablation_test_v5_seed14.md) ([log lần chạy](thuc_nghiem/ablation/ablation_test_v5_seed14_log.txt)), [dev seed 1](thuc_nghiem/ablation/ablation_dev_v5_seed1.md).
+
+### Đọc kết quả (trung thực)
+- **v3 và v3.1 trùng hệt v2, trên cả dev lẫn test.** Thêm R12–R15, lớp điểm tin cậy và khóa vì cố đặt lặp **không đổi một tài khoản nào** bị gắn cờ trong bộ mô phỏng này. Lớp tin cậy chỉ chạm tới những tài khoản mà luật điểm đã gắn cờ sẵn. Theo đúng góp ý của GVHD: **báo cáo không dùng v3 / v3.1 làm lập luận cho hiệu quả phát hiện.** Lớp tin cậy vẫn giữ trong hệ thống, nhưng vai trò được trình bày là giải thích cho analyst (bậc tin cậy, phần trừ điểm từng luật) và khóa mã theo mức tin cậy, chưa có số đo chứng minh nó bắt thêm được ai.
+- **Các mốc thật sự có đóng góp** (test seed 14):
+  - R11: farm phân tán từ 0/34 lên 14/34.
+  - R16 và khóa né khóa: kẻ né khóa (kiểu đã biết) từ 18/31 lên 31/31. Biến thể chưa biết "chỉ chung một điểm" vẫn 0/6.
+  - R17: kẻ treo đơn COD từ 0/6 lên 6/6.
+  - R18: farm nối chuỗi từ 0 lên 7/72.
+  - Từ v1 đến v5, F1 tăng từ 43,8% lên 57,8%, số mã người mới bị gom giảm từ 177 xuống 143 (B0: 239).
+- **Đánh đổi lớn nhất là R17:** bắt thêm 6 kẻ treo đơn nhưng 9/12 khách mới đặt nhiều đơn COD phải trả trước, FPR từ 5,0% lên 7,4%. Đây là đánh đổi đã chọn ở ADR-014 (khách vẫn mua được, chỉ không dùng COD), và 3q cho thấy bỏ nó cũng không đưa FPR về ≤ 5% một cách bền vững.
+- **FPR nặng đứng yên ở 0,8% từ v1** (3/379): đều là khách mới mua COD giá trị cao bị giữ đơn chờ duyệt (R08, thiết kế fail-closed). Không mốc nào sau v1 làm tăng chặn nhầm nặng.
+- **Biến thể chưa biết gần như lọt hết ở mọi cấu hình** (v5: 2,6%). Thêm luật cho kiểu đã biết không giúp gì cho kiểu chưa biết. Đây là giới hạn cố hữu của rule-based.
+- FPR của v5 dao động theo seed: 7,4% ở seed 14 so với 11,7% ở seed 13 (3q). Nguyên nhân: số khách dễ nhầm bị gắn cờ khác nhau giữa hai dân số, ví dụ đại gia đình 0/38 ở seed 14 so với 6/40 ở seed 13. Vì vậy báo cáo nêu khoảng, không nêu một con số duy nhất.
 
 ## 3q. Chọn ngưỡng bằng đường precision–recall, báo FPR tại điểm hoạt động (2026-11-21, theo yêu cầu GVHD, mục tiêu O4)
 Yêu cầu của GVHD (mốc 29/11): chốt ngưỡng bằng đường PR trên dev, báo FPR tại điểm hoạt động; FPR > 5% thì báo số thật kèm phân tích.

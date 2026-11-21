@@ -180,7 +180,8 @@ def _prepare(db: Session, disable_rules: tuple[str, ...] = (), no_trust: bool = 
 
 def run(session_factory: Callable[[], Session], dataset: str, seed: int, scale: float = 1.0,
         progress: Callable[[str], None] = print, disable_rules: tuple[str, ...] = (), no_trust: bool = False,
-        trust_all_rules: bool = False, no_control: bool = False, threshold_offset: int = 0) -> dict:
+        trust_all_rules: bool = False, no_control: bool = False, threshold_offset: int = 0,
+        no_linked_lock: bool = False, no_auto_lock: bool = False) -> dict:
     rng = random.Random(seed)
     db = session_factory()
     skus = _prepare(db, disable_rules, no_trust, trust_all_rules, threshold_offset)
@@ -197,8 +198,11 @@ def run(session_factory: Callable[[], Session], dataset: str, seed: int, scale: 
     # Baseline B0 chạy thật: ngoài việc tắt mọi luật (do __main__ truyền vào), tắt cả cơ chế khóa kẻ né
     # lệnh khóa (ADR-013), vì cơ chế này đọc thẳng đặc trưng liên kết chứ không đi qua luật.
     linked_enforcement = risk_service._linked_enforcement
-    if no_control:
+    auto_restrict = risk_service._auto_restrict
+    if no_control or no_linked_lock:  # tắt khóa kẻ né lệnh khóa (ADR-011/013/015)
         risk_service._linked_enforcement = lambda req, features, decision, actions: (decision, None)
+    if no_auto_lock:  # tắt khóa vì cố đặt lặp sau nhiều lần bị từ chối (ADR-010), dùng cho ablation
+        risk_service._auto_restrict = lambda db, result, decision: None
     try:
         actions = Actions(db, skus)
         groups = build_population(dataset, rng, scale, actions)
@@ -217,7 +221,8 @@ def run(session_factory: Callable[[], Session], dataset: str, seed: int, scale: 
                          config={"scale": scale, "groups": len(groups), "accounts": len(accounts),
                                  "disabled_rules": list(disable_rules), "no_trust": no_trust,
                                  "trust_all_rules": trust_all_rules, "no_control": no_control,
-                                 "threshold_offset": threshold_offset})
+                                 "threshold_offset": threshold_offset, "no_linked_lock": no_linked_lock,
+                                 "no_auto_lock": no_auto_lock})
         db.add(sim_run)
         db.commit()
         progress(f"Dân số: {len(accounts)} tài khoản trong {len(groups)} nhóm. Đang chạy hành vi…")
@@ -255,6 +260,7 @@ def run(session_factory: Callable[[], Session], dataset: str, seed: int, scale: 
                 "threshold_offset": threshold_offset, **metrics}
     finally:
         risk_service._linked_enforcement = linked_enforcement
+        risk_service._auto_restrict = auto_restrict
         if previous is None:
             app.dependency_overrides.pop(get_db, None)
         else:
