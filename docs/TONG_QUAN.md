@@ -1,73 +1,96 @@
-# PROJECT OVERVIEW
+# Tổng quan dự án
 
-> Cập nhật lần cuối: 2026-11-03 · Trạng thái: **Sản phẩm ~85–90% (bộ luật v3, 190 test qua); đang chuyển sang đo bổ sung và viết báo cáo**
+> Cập nhật 2026-12-08. Đọc file này đầu tiên. Số liệu đã xác minh và các điểm còn mâu thuẫn: [NGUON_SU_THAT.md](NGUON_SU_THAT.md). Kiến trúc và bản đồ mã nguồn: [KIEN_TRUC.md](KIEN_TRUC.md). Cách gọi thống nhất: [CHUAN_NGON_NGU.md](CHUAN_NGON_NGU.md). Câu chuyện bảo vệ: [MACH_BAO_VE.md](MACH_BAO_VE.md).
 
-## 1. Đề tài (dự kiến)
-**Xây dựng hệ thống kiểm soát rủi ro và ngăn ngừa lạm dụng chính sách trên sàn thương mại điện tử.**
+## 1. Thông tin chung
 
-- Sinh viên: Luca — Hệ thống thông tin quản lý, Trường Đại học Thủy Lợi
-- Giảng viên hướng dẫn: ThS. Tạ Chí Hiếu
-- Mục tiêu nội bộ: hoàn thiện sản phẩm trước 30/11/2026; hạn nộp khoảng cuối 12/2026 (cần GVHD xác nhận). Report tháng 10 gửi GVHD trước 08/11.
+- **Đề tài (dự kiến):** Xây dựng hệ thống kiểm soát rủi ro và ngăn ngừa lạm dụng chính sách trên sàn thương mại điện tử.
+- Sinh viên: Luca, ngành Hệ thống thông tin quản lý, Trường Đại học Thủy Lợi. Giảng viên hướng dẫn: ThS. Tạ Chí Hiếu.
+- Hạn nộp: khoảng cuối tháng 12/2026 (cần GVHD xác nhận). Bảo vệ dự kiến tháng 1/2027.
 
-## 2. Bối cảnh và vấn đề
-**Bối cảnh.** Sàn TMĐT dùng voucher người mới và thanh toán khi nhận hàng (COD) để hạ rào cản mua lần đầu. Hai chính sách này cũng mở ra hai kiểu lạm dụng phổ biến. Liên quan: người mua hợp lệ, người bán / sàn, đội vận hành rủi ro. **[XM]** số liệu quy mô TMĐT và tỷ lệ COD ở Việt Nam: chỉ dùng nguồn kiểm chứng được (Sách trắng TMĐT của Bộ Công Thương, báo cáo VECOM); chưa tra thì không ghi số.
+## 2. Đồ án giải quyết vấn đề gì
+
+Sàn thương mại điện tử hay dùng hai chính sách để kéo khách mới: **mã giảm giá cho người mới** và **thanh toán khi nhận hàng (COD)**. Hai chính sách này cũng bị lợi dụng:
 
 | Mã | Vấn đề | Hậu quả |
 |---|---|---|
-| P1 | Farm tài khoản gom voucher người mới | Ngân sách khuyến mãi vào tay kẻ lạm dụng, không tạo khách thật |
-| P2 | Bùng hàng COD | Mất phí vận chuyển hai chiều, hàng kẹt, người bán chịu rủi ro |
-| P3 | Bị chặn thì tạo tài khoản mới làm lại | Lệnh khóa theo tài khoản bị vô hiệu |
-| P4 | Kiểm tra thủ công, không nhất quán, khó truy vết | Mỗi người xử lý một kiểu, không giải thích được vì sao chặn |
-| P5 | Chặn nhầm khách thật (gia đình chung Wi-Fi, khách mới mua COD giá trị cao) | Mất khách, phát sinh khiếu nại, ảnh hưởng uy tín |
+| P1 | Farm tài khoản gom mã người mới | Tiền khuyến mãi vào tay người lạm dụng, không có khách thật |
+| P2 | Bùng hàng COD | Mất phí vận chuyển hai chiều, hàng bị kẹt |
+| P3 | Bị khóa thì lập tài khoản mới làm lại | Lệnh khóa theo tài khoản mất tác dụng |
+| P4 | Kiểm tra bằng tay: mỗi người một kiểu, không giải thích được vì sao chặn | Không truy vết được |
+| P5 | Chặn nhầm khách thật (gia đình chung Wi-Fi, khách mới mua COD giá trị cao) | Mất khách, phát sinh khiếu nại |
 
-## 3. Mục tiêu đo được
-> **Bản đề xuất ngày 2026-11-03, cần Luca chốt và hỏi GVHD.** Các mục tiêu này được viết **sau** các lần đo v1–v3, nên:
-> (a) O4 giữ nguyên chỉ tiêu FPR ≤ 5% của đề cương và báo cáo trung thực là chưa đạt;
-> (b) mọi kết luận đạt / chưa đạt cho bộ luật mới phải dùng **tập test seed mới** (seed 5 trở đi), chạy một lần sau khi khóa luật.
+Đồ án xây một hệ thống **phát hiện và hạn chế các hành vi này ngay lúc khách thao tác**, giải thích được từng quyết định, và để con người có tiếng nói cuối cùng.
 
-Phạm vi: 2 nhóm chính sách (voucher tân thủ, COD), dữ liệu mô phỏng, chạy trên máy local. Đơn vị đo trong mô phỏng: tài khoản.
+**Đây không phải là:**
+- Một sàn thương mại điện tử hoàn chỉnh. Shop chỉ là môi trường giao dịch để tạo tình huống. Giao hàng và thanh toán trả trước là mô phỏng.
+- Một hệ thống dùng AI, học máy hay LLM. Bộ máy đánh giá rủi ro chấm điểm bằng quy tắc có giải thích.
+- Một hệ thống đã chạy trên sàn thật. Mọi số đo đến từ dữ liệu mô phỏng có nhãn.
 
-| Mã | Mục tiêu | Chỉ số | Ngưỡng | Vấn đề | Số đã có |
+## 3. Ai dùng hệ thống
+
+| Vai trò | Dùng ở đâu | Làm gì |
+|---|---|---|
+| Khách hàng (`customer`) | Shop | Mua hàng. Khi bị hạn chế chỉ thấy thông báo chung (không lộ quy tắc) và có nút gửi khiếu nại |
+| Chuyên viên rủi ro (`analyst`) | Risk Console | Nhận hồ sơ, đọc bằng chứng, kết luận, chạy thử quy tắc |
+| Quản lý rủi ro (`risk_manager`) | Risk Console | Thêm: sửa quy tắc, kết luận khiếu nại, khóa và gỡ khóa, xem nhật ký hoạt động |
+| Quản trị viên (`admin`) | Risk Console | Thêm: mô phỏng tấn công, đặt lại dữ liệu demo |
+
+Phân quyền kiểm tra ở backend: gọi thẳng API khi không đủ quyền vẫn bị từ chối (403).
+
+## 4. Mục tiêu đo được
+
+> Bản đề xuất ngày 2026-11-03, **chờ GVHD duyệt**. Viết sau các lần đo đầu tiên nên O4 giữ nguyên chỉ tiêu FPR ≤ 5% của đề cương và báo cáo trung thực là chưa đạt. Kết luận đạt hay chưa đạt chỉ dùng tập test seed mới, chạy một lần sau khi khóa quy tắc. Đơn vị đo: tài khoản. Số liệu mới nhất ở KIEM_THU mục 3q.
+
+| Mã | Mục tiêu | Chỉ số | Ngưỡng | Kết quả mới nhất | Đánh giá |
 |---|---|---|---|---|---|
-| O1 | Bắt lạm dụng kiểu đã biết | Recall kiểu đã biết, tập test | ≥ 80% | P1, P2 | test_v2 seed 5: **53,8%, chưa đạt** (85,5% ở bộ v1 là dữ liệu dễ hơn thực tế, KIEM_THU 3e) |
-| O2 | Không làm phiền khách bình thường | FPR khách thông thường | ≤ 2% | P5 | 0% ở mọi lần đo |
-| O3 | Hạn chế chặn nhầm ca khó | FPR hard negative | ≤ 20% | P5 | test_v2 seed 5: 17,6% đạt; các lần trước 18,2% – 31,2%, **có lần chưa đạt** |
-| O4 | Chỉ tiêu FPR tổng của đề cương | FPR trên toàn bộ tài khoản hợp lệ | ≤ 5% | P5 | test_v2 seed 5: 6,2%; v1 test: 7,9% · **chưa đạt** |
-| O5 | Không làm chậm checkout | p95 chấm điểm; p95 request đặt hàng ở 1 / 10 / 50 người đồng thời | ≤ 50 ms (chấm điểm) | mọi P | Sau ADR-017 (cache luật, 4 worker, các lượt chấm chạy song song thật): 1 người p95 ≤ 11,3 ms, 10 người ≤ 31,5 ms: **đạt**; 50 người 87–117 ms: **chưa đạt**. Số 03/11 bị khóa dòng sản phẩm làm đẹp (KIEM_THU 3o, 3p) |
-| O6 | Quyết định giải thích được, truy vết được | % quyết định khác ALLOW có luật đã khớp, giá trị đặc trưng, audit | 100% | P4 | 8/8 mục kiểm tra đạt 100% trên dữ liệu demo: **đạt** (KIEM_THU 3g) |
-| O7 | Lệnh khóa không bị né bằng tài khoản mới | % tài khoản né khóa (chung ≥ 2 điểm) bị khóa thanh toán | ≥ 90% | P3 | test_v4 seed 10 (sau ADR-015): **14/14 = 100% bị khóa, đạt** (KTC 95%: 78,5%–100%, mẫu nhỏ); người nhà 0/8 bị hạn chế (KIEM_THU 3l). Trước đó 66,7% (3i) |
-| O8 | Khách bị chặn nhầm có đường sửa sai | % quyết định hạn chế khiếu nại được; chấp nhận thì tự miễn trừ / gỡ khóa | 100% | P5 | có test |
-| O9 | Analyst xử lý case nhanh, nhất quán | Thời gian trung vị xử lý 1 case; tỉ lệ hai người cùng kết luận | đặt ngưỡng **trước** buổi đo (gợi ý ≤ 2 phút, ≥ 80%) | P4 | **[CẦN ĐO]** |
+| O1 | Bắt lạm dụng kiểu đã biết | Độ phủ phát hiện kiểu đã biết | ≥ 80% | 57,0% (test_v5 seed 13) | Chưa đạt |
+| O2 | Không làm phiền khách thông thường | Tỷ lệ can thiệp nhầm khách thông thường | ≤ 2% | 0/190 ở mọi lần đo | Đạt |
+| O3 | Hạn chế chặn nhầm ca khó | Tỷ lệ can thiệp nhầm nhóm khách dễ nhầm | ≤ 20% | 22,7% (test_v5 seed 13) | Chưa đạt |
+| O4 | Chỉ tiêu của đề cương | Tỷ lệ can thiệp nhầm toàn bộ khách hợp lệ | ≤ 5% | 11,7% (KTC 95%: 8,9–15,3%); can thiệp nhầm nặng 0,5% | Chưa đạt |
+| O5 | Không làm chậm đặt hàng | Thời gian chấm điểm p95 | ≤ 45 ms (đề cương); ≤ 50 ms (đo lại) | 1 người ≤ 11,3 ms; 10 người ≤ 31,5 ms; 50 người 87–117 ms | Đạt một phần |
+| O6 | Quyết định giải thích và truy vết được | % quyết định khác "cho phép" có quy tắc khớp, giá trị đặc trưng, nhật ký | 100% | 8/8 mục kiểm tra đạt | Đạt |
+| O7 | Lệnh khóa không bị né bằng tài khoản mới | % tài khoản né khóa bị khóa thanh toán | ≥ 90% | 14/14 (KTC 95%: 78,5–100%, mẫu nhỏ) | Đạt trong lần đo này |
+| O8 | Khách bị chặn nhầm có đường sửa sai | % quyết định hạn chế khiếu nại được | 100% | Có test tự động | Đạt (theo test) |
+| O9 | Chuyên viên xử lý hồ sơ nhanh, nhất quán | Thời gian trung vị một hồ sơ; tỷ lệ hai người cùng kết luận | Đặt ngưỡng **trước** buổi đo (gợi ý ≤ 2 phút, ≥ 80%) | Chưa đo | Chưa đo |
 
-Yêu cầu chi tiết (FR / NFR / BR / UC) ở `docs/YEU_CAU.md`. Kịch bản đo cho các ô **[CẦN ĐO]** ở `docs/tu_van/2026-11-03_7_KHAI_NIEM_REVIEW.md` mục 4.
+Yêu cầu chi tiết (FR / NFR / BR / UC): [YEU_CAU.md](YEU_CAU.md). Kịch bản đo O9: [tu_van/2026-11-03_7_KHAI_NIEM_REVIEW.md](tu_van/2026-11-03_7_KHAI_NIEM_REVIEW.md) mục 4.
 
-## 4. Phạm vi
+## 5. Phạm vi
+
 | Mức | Nội dung | Trạng thái |
 |---|---|---|
-| MVP | 2 nhóm chính sách (voucher tân thủ, COD); Risk Engine rule-based có phiên bản; Shop; Risk Console (Monitor, Case, Luật, Báo cáo, Audit, Attack Lab); khiếu nại | Xong |
-| Recommended | Trust Score 2 lớp (ADR-009); khóa quyền mua tự động (ADR-010); truy vết né khóa (ADR-011); túi voucher; simulator dev/test | Xong |
-| Advanced/Optional | Đồ thị liên kết tài khoản (xong, bản cơ bản); ML so sánh với rule; tách Risk Engine thành dịch vụ dùng cho sàn khác; bằng chứng camera đóng gói | Đồ thị xong; phần còn lại là hướng phát triển |
+| MVP | 2 nhóm chính sách (mã giảm giá người mới, COD); bộ máy đánh giá rủi ro bằng quy tắc có phiên bản; Shop; Risk Console (giám sát, hồ sơ, quy tắc, báo cáo, nhật ký, mô phỏng tấn công); khiếu nại | Xong |
+| Recommended | Điểm tin cậy tài khoản (ADR-009); khóa mua hàng tự động (ADR-010); truy vết né khóa (ADR-011); túi mã giảm giá; bộ mô phỏng dev / test | Xong |
+| Advanced / Optional | Mạng liên kết tài khoản (xong bản cơ bản); học máy so sánh với quy tắc; tách bộ máy đánh giá thành dịch vụ dùng cho sàn khác | Mạng liên kết xong, còn lại là hướng phát triển |
 
 **Ngoài phạm vi:** thanh toán thật, dữ liệu cá nhân thật, triển khai production.
 
-## 5. Hiện trạng
-- [x] Kiến trúc modular monolith (ADR-003), 11 ADR đã chốt
-- [x] Shop, Risk Engine v3, Risk Console, khiếu nại, khóa tự động, truy vết né khóa
-- [x] Thực nghiệm v1, v2, v3 trên tập dev / test (KIEM_THU mục 3, 3c, 3d)
-- [x] Report tháng 10 (bản Word, chưa gửi)
-- [x] YEU_CAU.md bản 1 (2026-11-03)
-- [ ] Chốt bảng mục tiêu O1–O9 với GVHD
-- [x] Đo bổ sung 2026-11-03: v3.1 trên seed 5 (ADR-012), tải đồng thời, script đối chiếu giải thích / audit
-- [x] Đo O7 (KIEM_THU 3h), sửa theo ADR-013 và đo lại trên seed 7 (3i): 46,7% → 66,7%, vẫn chưa đạt
-- [x] ADR-015: khóa kẻ né khóa thao tác như bot ngay ở bước áp mã; test_v4 seed 10: 100% bị khóa (3l)
-- [ ] Còn đo: buổi đo thời gian xử lý case (O9)
-- [ ] Tra nguồn số liệu cho phần bối cảnh
-- [ ] Viết báo cáo theo `docs/BAO_CAO_DAN_Y.md`
+## 6. Hiện trạng
 
-## 6. Rủi ro chính
+**Đã hoàn thành:** Shop đủ luồng mua, 3 điểm kiểm soát chấm điểm thật; 18 quy tắc sửa được trên Risk Console (mỗi lần sửa tạo phiên bản mới, có chạy thử trên dữ liệu cũ); hồ sơ rủi ro, khiếu nại, khóa và gỡ khóa, nhật ký hoạt động, báo cáo, giám sát trực tiếp, mô phỏng tấn công; bộ mô phỏng, quét ngưỡng, thử bỏ từng thành phần, so với cách làm đối chứng; 227 test tự động; script vận hành `scripts\*.bat`.
+
+**Chưa đạt hoặc còn giới hạn:**
+- Độ phủ phát hiện kiểu đã biết 57% (mục tiêu 80%); kiểu mới gần như lọt (5,1%).
+- Tỷ lệ can thiệp nhầm 11,7% (mục tiêu 5%); phần lớn là hạn chế nhẹ, can thiệp nhầm nặng chỉ 0,5%.
+- 50 người đồng thời: p95 87–117 ms.
+- Chưa đo thời gian xử lý hồ sơ của chuyên viên (O9).
+- Dữ liệu hoàn toàn mô phỏng, tham số nhóm người dùng mô phỏng là giả định.
+- Điểm tin cậy tài khoản chưa chứng minh được là giúp phát hiện thêm (ablation, KIEM_THU 3r).
+- Khiếu nại mới tách vai trò, chưa chặn việc một người vừa kết luận hồ sơ vừa duyệt khiếu nại của hồ sơ đó.
+
+**Việc còn lại:**
+- [ ] Chốt O1–O9, mốc độ trễ 45 hay 50 ms và tên đề tài (có cụm "Ứng dụng Trí tuệ nhân tạo" trong khi hệ thống không dùng AI) với GVHD.
+- [ ] Đo O9 (thời gian chuyên viên xử lý hồ sơ).
+- [ ] Tra nguồn số liệu cho phần bối cảnh của quyển đồ án.
+- [ ] Viết quyển đồ án theo [BAO_CAO_DAN_Y.md](BAO_CAO_DAN_Y.md) (mới ở mức dàn ý).
+- [ ] Hoàn thiện slide bảo vệ và tập demo theo [KICH_BAN_DEMO.md](KICH_BAN_DEMO.md).
+
+## 7. Rủi ro chính
+
 | Rủi ro | Ảnh hưởng | Hướng xử lý |
 |---|---|---|
-| Không có dữ liệu gian lận thật | Khó khái quát kết quả | Mô phỏng có hard negative và biến thể chưa biết; ghi rõ giới hạn |
-| Đặt mục tiêu sau khi đã đo | Bị coi là dời cột gôn | Giữ chỉ tiêu đề cương, báo cáo chưa đạt; kiểm bộ luật mới trên seed mới |
-| Phạm vi phình to | Không kịp viết báo cáo | Dừng thêm tính năng sau 30/11, chỉ sửa lỗi |
-| Lạm dụng ML | Khó giải thích, khó bảo vệ | Rule-based làm lõi, ML là hướng phát triển |
+| Không có dữ liệu gian lận thật | Khó khái quát kết quả | Mô phỏng có nhóm khách dễ nhầm và kiểu mới; ghi rõ giới hạn |
+| Đặt mục tiêu sau khi đã đo | Bị coi là dời cột mốc | Giữ chỉ tiêu của đề cương, báo cáo chưa đạt; kiểm quy tắc mới trên seed mới |
+| Phạm vi phình to | Không kịp viết báo cáo | Dừng thêm tính năng, chỉ sửa lỗi |
+| Lạm dụng học máy | Khó giải thích, khó bảo vệ | Quy tắc làm lõi, học máy là hướng phát triển |

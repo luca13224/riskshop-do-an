@@ -1,4 +1,4 @@
-# PROGRESS LOG
+# Nhật ký tiến độ
 
 Ghi mới nhất ở trên cùng.
 

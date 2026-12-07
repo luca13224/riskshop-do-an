@@ -1,4 +1,4 @@
-# TEST PLAN
+# Kiểm thử và thực nghiệm
 
 > Trạng thái: **Đang dùng**. Kết quả dưới đây là số thật từ các lần chạy đã ghi lại trong `docs/thuc_nghiem/`.
 

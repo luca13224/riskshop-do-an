@@ -1,4 +1,4 @@
-# QUYET_DINH (Architecture Decision Records)
+# Quyết định kiến trúc (ADR)
 
 Mỗi quyết định quan trọng ghi theo mẫu bên dưới. Không xóa quyết định cũ; nếu thay đổi thì tạo ADR mới và đánh dấu ADR cũ là "Superseded".
 

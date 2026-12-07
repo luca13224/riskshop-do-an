@@ -1,6 +1,6 @@
-# ERD v1 — Thiết kế cơ sở dữ liệu
+# ERD — Thiết kế cơ sở dữ liệu
 
-> Ngày: 2026-10-30 · Trạng thái: **Bản nháp v1, chờ Luca duyệt**
+> Thiết kế gốc ngày 2026-10-30, đã cài đặt; cập nhật 2026-12-08: bổ sung 4 bảng ra đời sau bản đầu (mục cuối). Hiện có 33 bảng; nguồn đúng nhất là `backend/app/modules/*/models.py`.
 > CSDL: MariaDB 10.11 (InnoDB, `utf8mb4_unicode_ci`). Quy ước theo skill `db-design`: tiền là `BIGINT` theo đồng, thời gian lưu UTC, mọi bảng có `created_at`.
 > Đầu vào: `KICH_BAN_DEMO.md` (màn hình, vai trò), `BO_LUAT_RUI_RO.md` (đặc trưng F01–F11, luật, ma trận quyết định).
 > Mức: bảng không đánh dấu là **MVP**; bảng đánh dấu (R) là Recommended.
@@ -384,3 +384,14 @@ Mỗi luật cần đếm nhanh trong một cửa sổ thời gian, nên index �
 - Luca duyệt ERD.
 - Viết từ điển dữ liệu chi tiết khi tạo migration (skill `db-design`).
 - Tạo khung dự án `backend/` và `frontend/`, rồi migration đầu tiên.
+
+## Bảng bổ sung sau bản đầu
+
+Bốn bảng dưới đây được thêm khi cài đặt các quyết định ADR-006, ADR-010, ADR-011 và kịch bản Attack Lab. Cột và chỉ mục lấy từ mã nguồn.
+
+| Bảng | Mục đích | Cột chính | Chỉ mục, ràng buộc |
+|---|---|---|---|
+| `account_restrictions` | Lệnh khóa mua hàng (tự động hoặc do nhân viên): `kind` = `purchase_cooldown` (24 giờ), `purchase_linked` (do liên kết), `purchase_ban` (vô thời hạn) | `user_id`, `kind`, `reason`, `source` (`auto` / `staff`), `decision_id` (quyết định kích hoạt), `created_at`, `expires_at` (rỗng nghĩa là vô thời hạn), `lifted_at`, `lifted_by`, `lift_reason` | `(user_id, created_at)` |
+| `risk_allowlist` | Miễn trừ một chính sách cho khách sau khi khiếu nại được chấp nhận (ADR-006) | `user_id`, `policy` (mã giảm giá hoặc COD), `reason`, `source_ref` (mã khiếu nại), `created_by`, `created_at`, `expires_at` | `(user_id, policy, expires_at)` |
+| `user_vouchers` | Túi mã giảm giá của khách (mã người mới được cấp sẵn khi đăng ký) | `user_id`, `voucher_id`, `source`, `granted_at` | duy nhất `(user_id, voucher_id)` |
+| `lab_runs` | Các lần chạy mô phỏng tấn công của quản trị viên | `scenario`, `status`, `run_tag`, `steps` (JSON), `summary`, `passed`, `created_by`, `created_at`, `finished_at` | — |

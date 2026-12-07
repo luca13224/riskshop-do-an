@@ -141,6 +141,26 @@ Cột "Hiển thị" là cách gọi trong giao diện, tài liệu, báo cáo, 
 | Chưa đo | "chưa có số liệu", không đoán |
 | Luca đã nghiệm thu | Chỉ ghi khi Luca đã xác nhận |
 
+### 4.5. Giải nghĩa ngắn (để người mới đọc hiểu nhanh)
+
+| Thuật ngữ | Nghĩa dễ hiểu |
+|---|---|
+| Hệ thống dựa trên quy tắc (rule-based) | Ra quyết định bằng các quy tắc "nếu… thì…" do người viết, đọc được và giải thích được |
+| Đặc trưng | Một con số mô tả khách hoặc đơn, ví dụ "số tài khoản mới trên máy này trong 30 ngày" |
+| Điểm rủi ro | Tổng điểm các quy tắc khớp cho một chính sách, từ 0 đến 100 |
+| Điểm tin cậy tài khoản | 100 trừ điểm các quy tắc đã khớp của tài khoản; thấp thì ưu tiên mở hồ sơ |
+| Quy tắc mạnh | Đủ tin cậy để giữ hoặc chặn đơn; quy tắc yếu chỉ góp điểm |
+| Hồ sơ rủi ro | Trường hợp cần người xem xét, kèm bằng chứng |
+| Can thiệp nhầm | Khách hợp lệ bị hệ thống gỡ mã, ẩn COD, giữ đơn hoặc chặn |
+| Độ chính xác cảnh báo (precision) | Trong số tài khoản bị cảnh báo, bao nhiêu phần trăm là lạm dụng thật |
+| Độ phủ phát hiện (recall) | Trong toàn bộ tài khoản lạm dụng, hệ thống phát hiện được bao nhiêu phần trăm |
+| F1 | Trung bình điều hòa của độ chính xác cảnh báo và độ phủ phát hiện |
+| Khoảng tin cậy 95% (Wilson) | Khoảng mà tỷ lệ thật có thể nằm trong, do mẫu có hạn |
+| Tập phát triển / tập kiểm thử | Tập để chỉnh quy tắc / tập chỉ chạy một lần sau khi khóa quy tắc, để đo khách quan |
+| seed | Số khởi tạo của bộ mô phỏng; seed khác thì nhóm khách mô phỏng khác |
+| Thử bỏ từng thành phần (ablation) | Bật dần từng phần của bộ quy tắc để xem phần nào thật sự có ích |
+| p95 | 95% lượt chấm điểm xong nhanh hơn con số này |
+
 ## 5. Mẫu thông báo hệ thống
 
 | Tình huống | Không viết | Viết |

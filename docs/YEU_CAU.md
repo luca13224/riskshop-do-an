@@ -1,4 +1,4 @@
-# YEU_CAU
+# Yêu cầu hệ thống
 
 > Cập nhật: 2026-11-03 · Trạng thái: **Bản 1, viết lại từ sản phẩm đã xây** (KICH_BAN_DEMO "Phạm vi MVP", ADR-003 → ADR-011, mã nguồn `backend/app/modules`).
 > Cột **Mức**: MVP / Recommended / Advanced. Cột **Kiểm chứng**: test tự động (`backend/tests`), thực nghiệm (`docs/KIEM_THU.md`) hoặc demo (`docs/KICH_BAN_DEMO.md`).

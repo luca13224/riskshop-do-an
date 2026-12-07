@@ -22,6 +22,8 @@
 
 Sửa code backend xong thì chạy `stop.bat` rồi `start.bat` để nạp code mới (script bật backend không ở chế độ tự nạp lại, cho ổn định khi demo).
 
+Khi không dùng file `.bat` có thể bật bằng tay, mỗi việc một cửa sổ: (1) MariaDB: mở `D:\xampp\xampp-control.exe` rồi bấm Start ở dòng MySQL; (2) backend: `cd backend` rồi `.venv/Scripts/python -m uvicorn app.main:app --port 8000`; (3) worker: `cd backend` rồi `.venv/Scripts/python -m worker.main`; (4) frontend: `cd frontend` rồi `npm run dev`. Mã nguồn công khai: https://github.com/luca13224/riskshop-do-an. Tài liệu API tự sinh: http://localhost:8000/docs.
+
 ## 3. Chuẩn bị dữ liệu demo
 
 **Vì sao cần:** lịch sử demo được tạo **tính lùi 14 ngày từ ngày chạy lệnh**, còn Tổng quan / Báo cáo luôn xem theo "24 giờ / 7 ngày / 30 ngày tính tới bây giờ". Khoảng một tuần sau, dữ liệu trôi ra khỏi khung và biểu đồ trống dần. `check.bat` sẽ báo khi điều này xảy ra.
@@ -101,7 +103,7 @@ Mở PowerShell, `cd D:\do_an\backend`:
 
 | Lệnh | Kiểm tra gì | Kết quả gần nhất |
 |---|---|---|
-| `.venv\Scripts\python -m pytest -q` | 222 test tự động (chạy trên CSDL test riêng, không đụng dữ liệu demo), ~4 phút | 222 qua (19/11) |
+| `.venv\Scripts\python -m pytest -q` | 227 test tự động (chạy trên CSDL test riêng, không đụng dữ liệu demo), ~4 phút | 227 qua (30/11) |
 | `.venv\Scripts\python -m ruff check .` | Import / biến thừa | Sạch |
 | `.venv\Scripts\python scripts\check_links.py` | Link hỏng trong tài liệu | 0 link hỏng |
 | `cd ..\frontend` rồi `npx tsc -b` | Lỗi kiểu TypeScript | Sạch |
@@ -123,3 +125,9 @@ Mở PowerShell, `cd D:\do_an\backend`:
 - [ ] `scripts\check.bat` → không có `[LỖI]`
 - [ ] Chạy Attack Lab "Farm voucher" một lần để khung "24 giờ" có số
 - [ ] Phóng to trình duyệt 110–125% cho hội đồng dễ nhìn
+
+## 11. Quy tắc khóa (tóm tắt để trả lời hội đồng)
+
+- Lần đặt hàng bị từ chối thứ 4 trong 24 giờ → khóa mua 24 giờ; tái phạm trong 30 ngày → khóa vô thời hạn (ADR-010).
+- Tài khoản mới chung **≥ 2** điểm (thiết bị, SĐT nhận hàng, địa chỉ) với tài khoản đang bị khóa vô thời hạn, hoặc chung 1 điểm **và** spam mã người mới → khóa thanh toán 30 ngày, tái phạm 60 ngày. Chung 1 điểm mà không spam (người nhà dùng chung máy) → chỉ trừ điểm tin cậy và mở case. Chung IP → không tính (ADR-011, ADR-013).
+- Mọi lệnh khóa: tự mở case, ghi audit, khách vẫn đăng nhập và khiếu nại được, Risk Manager gỡ được (bắt buộc lý do).

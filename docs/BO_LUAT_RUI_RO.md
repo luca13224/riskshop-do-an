@@ -1,6 +1,6 @@
-# RULES V0 — Bộ luật rủi ro phiên bản đầu
+# Bộ quy tắc rủi ro
 
-> Ngày: 2026-10-30 · Trạng thái: **v0.1: đã cài đặt (Luca đã duyệt v0)**
+> Thiết kế gốc ngày 2026-10-30; các mục 0 đến 0e ghi lại từng đợt thay đổi (v2, v3, khóa mua hàng, né lệnh khóa). **Danh sách quy tắc đang chạy là R01–R18 trong `backend/app/modules/risk/seed.py`** (R17 theo ADR-014, R18 theo ADR-016); khi bảng ở mục 3 khác `seed.py` thì `seed.py` đúng.
 > Nguồn gốc các con số: **lập luận chuyên gia ban đầu [ĐX]**, chưa hiệu chỉnh trên dữ liệu. Mọi ngưỡng, điểm và cửa sổ thời gian là **tham số cấu hình**, sẽ hiệu chỉnh trên tập dev rồi khóa trước khi chạy tập test (xem bản tư vấn, mục 6.3 và 7.3).
 > Phạm vi: 2 nhóm chính sách là voucher tân thủ và COD (theo `KICH_BAN_DEMO.md`).
 
