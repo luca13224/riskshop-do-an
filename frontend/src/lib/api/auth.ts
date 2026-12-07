@@ -27,9 +27,9 @@ export const STAFF_ROLES: Role[] = ["analyst", "risk_manager", "admin"]
 
 export const ROLE_LABELS: Record<Role, string> = {
   customer: "Khách hàng",
-  analyst: "Analyst",
-  risk_manager: "Risk Manager",
-  admin: "Admin",
+  analyst: "Chuyên viên rủi ro",
+  risk_manager: "Quản lý rủi ro",
+  admin: "Quản trị viên",
 }
 
 export function isStaff(user: User | null | undefined): boolean {

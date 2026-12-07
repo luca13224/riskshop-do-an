@@ -12,13 +12,13 @@ import { DecisionBadge, ScoreBar } from "@/console/components/DecisionBadge"
 import { LinkGraphPanel } from "@/console/components/LinkGraph"
 import { DecisionDetail } from "@/console/components/DecisionDetail"
 import {
-  POLICY_LABELS,
   useResolveAppeal,
   useStaffAppeal,
   type StaffAppealDetail,
 } from "@/lib/api/appeals"
 import { useMe } from "@/lib/api/auth"
 import { CONTEXT_LABELS } from "@/lib/api/risk"
+import { POLICY_FULL_LABELS } from "@/lib/api/risk"
 import { formatDateTime } from "@/lib/format"
 
 const REVIEWER_ROLES = ["risk_manager", "admin"]
@@ -48,7 +48,7 @@ export function AppealDetailPage() {
             {a.appeal_code}
           </h1>
           <p className="text-sm text-muted-foreground">
-            {POLICY_LABELS[a.policy]} · gửi lúc {formatDateTime(a.created_at)}
+            {POLICY_FULL_LABELS[a.policy]} · gửi lúc {formatDateTime(a.created_at)}
             {a.order_code && ` · Đơn ${a.order_code}`}
           </p>
         </div>
@@ -125,7 +125,7 @@ export function AppealDetailPage() {
             <p className="rounded-xl border p-4 text-sm">
               Khách đang được miễn trừ:{" "}
               <b>
-                {a.active_exemptions.map((p) => POLICY_LABELS[p]).join(", ")}
+                {a.active_exemptions.map((p) => POLICY_FULL_LABELS[p]).join(", ")}
               </b>
             </p>
           )}
@@ -171,8 +171,8 @@ function ResolvePanel({ appeal: a }: { appeal: StaffAppealDetail }) {
           </div>
         ) : !canResolve ? (
           <p className="text-muted-foreground">
-            Chỉ Risk Manager hoặc Admin được kết luận khiếu nại (người xét lại
-            khác người xử lý ban đầu).
+            Chỉ Quản lý rủi ro hoặc Quản trị viên được kết luận khiếu nại (vai trò
+            tách riêng với chuyên viên xử lý hồ sơ).
           </p>
         ) : (
           <>
@@ -192,7 +192,7 @@ function ResolvePanel({ appeal: a }: { appeal: StaffAppealDetail }) {
             </div>
             <p className="text-muted-foreground">
               "Chấp nhận" sẽ miễn trừ chính sách{" "}
-              {POLICY_LABELS[a.policy].toLowerCase()} cho khách trong 30 ngày
+              {POLICY_FULL_LABELS[a.policy].toLowerCase()} cho khách trong 30 ngày
               {a.order_code ? " và duyệt đơn nếu đơn đang bị giữ" : ""}.
             </p>
             <div className="grid gap-2 sm:grid-cols-2">

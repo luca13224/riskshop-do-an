@@ -1,5 +1,6 @@
 import {
   ACTION_LABELS,
+  POLICY_LABELS,
   RESTRICTION_LABELS,
   TRUST_TIER_LABELS,
   type RiskDecision,
@@ -89,14 +90,14 @@ export function DecisionDetail({ decision: d }: { decision: RiskDecision }) {
       {d.trust && <TrustPanel trust={d.trust} />}
       {d.error && (
         <p className="text-sm text-destructive">
-          Risk Engine lỗi, đã dùng phương án dự phòng: {d.error}
+          Bộ máy đánh giá rủi ro gặp lỗi, đã dùng phương án dự phòng: {d.error}
         </p>
       )}
       <div className="flex flex-wrap gap-4 text-xs text-muted-foreground">
         <span>
           Điểm theo chính sách:{" "}
           {Object.entries(d.policy_scores)
-            .map(([p, s]) => `${p === "cod" ? "COD" : "Voucher"} ${s}`)
+            .map(([p, s]) => `${POLICY_LABELS[p as keyof typeof POLICY_LABELS] ?? p} ${s}`)
             .join(" · ") || "không áp dụng"}
         </span>
         <span>
@@ -111,7 +112,7 @@ export function DecisionDetail({ decision: d }: { decision: RiskDecision }) {
         </span>
       </div>
       {d.hits.length === 0 ? (
-        <p className="text-sm text-muted-foreground">Không luật nào khớp.</p>
+        <p className="text-sm text-muted-foreground">Không quy tắc nào khớp.</p>
       ) : (
         <ul className="grid gap-1.5">
           {d.hits.map((h) => (

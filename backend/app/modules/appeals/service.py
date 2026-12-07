@@ -197,7 +197,3 @@ def resolve(db: Session, staff: User, code: str, outcome: str, response: str) ->
     db.commit()
     return get_appeal(db, code)
 
-
-def open_count(db: Session) -> int:
-    """Hàm công khai cho dashboard."""
-    return db.scalar(select(func.count()).where(m.Appeal.status == m.OPEN)) or 0

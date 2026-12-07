@@ -4,10 +4,10 @@ import { Link } from "react-router"
 import { AppealStatusBadge } from "@/components/appeal-status-badge"
 import { Skeleton } from "@/components/ui/skeleton"
 import {
-  POLICY_LABELS,
   useStaffAppeals,
   type AppealStatus,
 } from "@/lib/api/appeals"
+import { POLICY_FULL_LABELS } from "@/lib/api/risk"
 import { formatDateTime } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
@@ -29,7 +29,7 @@ export function AppealsPage() {
         <h1 className="text-2xl font-semibold tracking-tight">Khiếu nại</h1>
         <p className="text-sm text-muted-foreground">
           Khách cho rằng mình bị hạn chế nhầm. Chấp nhận thì khách được miễn trừ
-          chính sách đó 30 ngày (luật vẫn chạy và vẫn ghi lại), đơn đang giữ
+          chính sách đó 30 ngày (quy tắc vẫn chạy và vẫn ghi lại), đơn đang giữ
           được duyệt.
         </p>
       </div>
@@ -92,7 +92,7 @@ export function AppealsPage() {
                   <td className="px-4 py-3">
                     {a.label}
                     <span className="block text-xs text-muted-foreground">
-                      {POLICY_LABELS[a.policy]}
+                      {POLICY_FULL_LABELS[a.policy]}
                       {a.order_code && ` · Đơn ${a.order_code}`}
                     </span>
                   </td>

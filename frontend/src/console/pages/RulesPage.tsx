@@ -10,6 +10,7 @@ import { RuleParamsEditor } from "@/console/components/RuleParamsEditor"
 import { useMe } from "@/lib/api/auth"
 import {
   CONTEXT_LABELS,
+  POLICY_LABELS,
   useCreateRuleVersion,
   useRules,
   useRuleVersions,
@@ -42,12 +43,12 @@ export function RulesPage() {
   return (
     <div className="grid gap-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Luật rủi ro</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Quy tắc rủi ro</h1>
         <p className="text-sm text-muted-foreground">
           Mỗi lần sửa tạo một phiên bản mới; quyết định cũ vẫn trỏ đúng phiên
           bản đã dùng lúc đó.
           {canEdit
-            ? " Chỉ được sửa con số, cấu trúc luật được giữ nguyên. Nên chạy thử trên dữ liệu cũ trước khi lưu."
+            ? " Chỉ được sửa con số, cấu trúc quy tắc được giữ nguyên. Nên chạy thử trên dữ liệu cũ trước khi lưu."
             : " Vai trò của bạn được chạy thử tham số khác nhưng không được lưu."}
         </p>
       </div>
@@ -113,7 +114,7 @@ function RuleCard({ rule, canEdit }: { rule: Rule; canEdit: boolean }) {
             </span>
             {rule.policies.map((p) => (
               <span key={p} className="rounded-md border px-2 py-0.5">
-                {p === "cod" ? "COD" : "Voucher"}
+                {POLICY_LABELS[p as keyof typeof POLICY_LABELS] ?? p}
               </span>
             ))}
             <span className="text-muted-foreground">
@@ -168,7 +169,7 @@ function RuleCard({ rule, canEdit }: { rule: Rule; canEdit: boolean }) {
                   checked={enabled}
                   onChange={(e) => setEnabled(e.target.checked)}
                 />
-                Luật đang bật
+                Quy tắc đang bật
               </label>
               <div className="grid gap-2">
                 <Label htmlFor={`note-${rule.code}`}>

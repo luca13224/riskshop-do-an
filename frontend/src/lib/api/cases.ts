@@ -56,7 +56,7 @@ export const CASE_STATUS_LABELS: Record<CaseStatus, string> = {
   CLEARED: "Không vi phạm",
 }
 
-export const POLICY_LABELS = { voucher: "Voucher", cod: "COD" }
+export { POLICY_LABELS } from "./risk"
 
 export function useCases(filter: CaseFilter) {
   return useQuery({

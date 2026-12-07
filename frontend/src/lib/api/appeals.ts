@@ -14,11 +14,6 @@ export const APPEAL_STATUS_LABELS: Record<AppealStatus, string> = {
   REJECTED: "Không được chấp nhận",
 }
 
-export const POLICY_LABELS: Record<AppealPolicy, string> = {
-  voucher: "Voucher",
-  cod: "Thanh toán khi nhận hàng",
-}
-
 export interface Eligible {
   decision_id: string
   policy: AppealPolicy

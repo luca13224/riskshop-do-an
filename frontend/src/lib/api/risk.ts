@@ -56,18 +56,22 @@ export const DECISION_LABELS: Record<Decision, string> = {
   BLOCK: "Chặn",
 }
 
+// Tên hai chính sách, dùng chung mọi nơi (cách gọi: docs/CHUAN_NGON_NGU.md)
+export const POLICY_LABELS = { voucher: "Mã giảm giá", cod: "COD" } as const
+export const POLICY_FULL_LABELS = { voucher: "Mã giảm giá", cod: "Thanh toán khi nhận hàng" } as const
+
 export const CONTEXT_LABELS: Record<RiskContext, string> = {
-  voucher_apply: "Áp voucher",
+  voucher_apply: "Áp mã giảm giá",
   payment_options: "Chọn thanh toán",
   place_order: "Đặt hàng",
 }
 
 export const ACTION_LABELS: Record<string, string> = {
-  remove_voucher: "Gỡ voucher",
+  remove_voucher: "Gỡ mã giảm giá",
   disable_cod: "Tắt COD",
   hold_order: "Giữ đơn",
   block: "Chặn đơn",
-  open_case: "Mở case",
+  open_case: "Mở hồ sơ",
   restrict_account: "Khóa mua hàng",
 }
 
