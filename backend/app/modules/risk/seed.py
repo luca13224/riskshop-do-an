@@ -23,7 +23,7 @@ RULES = [
          params={"conditions": [{"feature": "voucher_new_user", "op": "eq", "value": True},
                                 {"feature": "account_age_hours", "op": "lt", "value": 24}], "points": 10},
          reason_template="Tài khoản mới tạo {account_age_hours} giờ dùng mã người mới",
-         note="Đổi từ \"voucher tân thủ\" sang \"mã người mới\" cho dễ hiểu (rà soát 05/11)"),
+         note="Đổi cách gọi thành \"mã người mới\" cho dễ hiểu"),
     dict(code="DEV_MULTI_NEW_ACCOUNTS", name="R02 · Nhiều tài khoản mới trên cùng thiết bị", rule_type="count_threshold_tiers",
          strength="strong", policies=[V], contexts=[VOUCHER_APPLY, PLACE_ORDER],
          params={"feature": "new_accounts_on_device_30d", "tiers": [{"gte": 5, "points": 50}, {"gte": 3, "points": 35}]},
@@ -52,7 +52,7 @@ RULES = [
          reason_template="Tỷ lệ giao COD thất bại {rate} trên {count} đơn (ngưỡng {threshold})",
          # ADR-014: bậc 0,20 (gấp đôi mức nền 10% của phép làm mượt) từ +25 lên +40 để TỰ MÌNH đủ ngưỡng ẩn COD.
          # Kẻ bùng hàng ít đơn (2/3, 3/5 thất bại) bị làm mượt xuống 0,23–0,29 nên trước đây lọt.
-         note="ADR-014: bậc 0,20 → +40, đủ để ẩn COD (chỉ còn trả trước)"),
+         note="Nâng điểm bậc 0,20 lên +40, đủ để ẩn COD (khách chỉ còn trả trước)"),
     dict(code="COD_HIGH_VALUE_LOW_HISTORY", name="R08 · COD giá trị cao, ít lịch sử", rule_type="compound",
          strength="medium", policies=[C], contexts=[PAYMENT_OPTIONS, PLACE_ORDER],
          params={"conditions": [{"feature": "payment_cod", "op": "eq", "value": True},
@@ -60,7 +60,7 @@ RULES = [
                  "tiers": {"feature": "order_value", "levels": [
                      {"gte": 5_000_000, "points": 70, "strength": "strong"}, {"gte": 3_000_000, "points": 40}]}},
          reason_template="Đơn COD {value}đ từ tài khoản mới có {delivered_orders} đơn giao thành công"),
-    dict(code="GOOD_HISTORY", name="R09 · Khách uy tín (luật tích cực)", rule_type="compound",
+    dict(code="GOOD_HISTORY", name="R09 · Khách uy tín (quy tắc tích cực)", rule_type="compound",
          strength="positive", policies=[C], contexts=[PAYMENT_OPTIONS, PLACE_ORDER],
          params={"conditions": [{"feature": "delivered_orders", "op": "gte", "value": 10},
                                 {"feature": "fail_rate_raw", "op": "lte", "value": 0.05}], "points": -30},
@@ -81,7 +81,7 @@ RULES = [
                                 {"feature": "address_ip_diversity_7d", "op": "gte", "value": 0.75}], "points": 25},
          reason_template="{new_accounts_on_address_7d} tài khoản mới cùng địa chỉ giao hàng trong 7 ngày, "
                          "độ phân tán mạng {address_ip_diversity_7d}",
-         note="Bộ luật v2: cụm tài khoản mới quanh một địa chỉ"),
+         note="Quy tắc mới: cụm tài khoản mới quanh một địa chỉ"),
     # ---- Bộ luật v3 (2026-10-31): dấu hiệu mới cho điểm tin cậy tài khoản (docs/tu_van/2026-10-31_TRUST_SCORE_DESIGN.md) ----
     # Chỉ khi một SĐT nhận hàng ở >= 2 địa chỉ: cả nhà chung SĐT ở một địa chỉ thì không trừ (tránh trừ trùng với R03)
     dict(code="PHONE_MULTI_ACCOUNTS", name="R12 · Một SĐT nhận hàng cho nhiều tài khoản ở nhiều địa chỉ", rule_type="compound",
@@ -90,23 +90,23 @@ RULES = [
                  "tiers": {"feature": "accounts_on_phone_30d", "levels": [{"gte": 5, "points": 25}, {"gte": 3, "points": 15}]}},
          reason_template="{value} tài khoản dùng chung số điện thoại nhận hàng ở {addresses_on_phone_30d} địa chỉ "
                          "trong 30 ngày (ngưỡng {threshold})",
-         note="Bộ luật v3: SĐT nhận hàng dùng chung"),
+         note="Quy tắc mới: SĐT nhận hàng dùng chung"),
     dict(code="ADDRESS_HOPPING", name="R13 · Đổi địa chỉ giao hàng liên tục", rule_type="count_threshold_tiers",
          strength="weak", policies=[V], contexts=[PLACE_ORDER],
          params={"feature": "distinct_addresses_7d", "tiers": [{"gte": 3, "points": 10}]},
          reason_template="Dùng {value} địa chỉ giao hàng khác nhau trong 7 ngày (ngưỡng {threshold})",
-         note="Bộ luật v3: đổi địa chỉ liên tục"),
-    dict(code="VOUCHER_SUBSIDY_HIGH", name="R14 · Sàn bù voucher quá nhiều", rule_type="count_threshold_tiers",
+         note="Quy tắc mới: đổi địa chỉ liên tục"),
+    dict(code="VOUCHER_SUBSIDY_HIGH", name="R14 · Sàn bù mã giảm giá quá nhiều", rule_type="count_threshold_tiers",
          strength="medium", policies=[V], contexts=[VOUCHER_APPLY, PLACE_ORDER],
          params={"feature": "voucher_subsidy_ratio_90d", "tiers": [{"gte": 0.25, "points": 20}, {"gte": 0.15, "points": 10}]},
-         reason_template="Tiền giảm bằng voucher bằng {value} tổng tiền hàng trong 90 ngày (ngưỡng {threshold})",
-         note="Bộ luật v3: tỷ lệ trợ giá thay cho lãi/lỗ"),
-    dict(code="PROFITABLE_CUSTOMER", name="R15 · Khách mua đều, ít phụ thuộc voucher (luật tích cực)", rule_type="compound",
+         reason_template="Tiền giảm từ mã giảm giá bằng {value} tổng tiền hàng trong 90 ngày (ngưỡng {threshold})",
+         note="Quy tắc mới: tỷ lệ trợ giá thay cho lãi/lỗ"),
+    dict(code="PROFITABLE_CUSTOMER", name="R15 · Khách mua đều, ít phụ thuộc mã giảm giá (quy tắc tích cực)", rule_type="compound",
          strength="positive", policies=[V], contexts=[VOUCHER_APPLY, PLACE_ORDER],
          params={"conditions": [{"feature": "delivered_orders", "op": "gte", "value": 3},
                                 {"feature": "voucher_subsidy_ratio_90d", "op": "lt", "value": 0.10}], "points": -15},
-         reason_template="Khách mua đều: {delivered_orders} đơn giao thành công, ít phụ thuộc voucher",
-         note="Bộ luật v3: hồi điểm tin cậy cho khách mang lại doanh thu"),
+         reason_template="Khách mua đều: {delivered_orders} đơn giao thành công, ít phụ thuộc mã giảm giá",
+         note="Quy tắc mới: hồi điểm tin cậy cho khách mang lại doanh thu"),
     # ---- ADR-011: né lệnh khóa bằng tài khoản mới ----
     # Một điểm chung mạnh với tài khoản đang bị ban: trừ đủ mạnh để mã người mới bị khóa (tin cậy < 50) và mở case,
     # nhưng KHÔNG tự khóa thanh toán (bố bị ban, con dùng chung máy). Khóa thanh toán xử lý riêng ở service.
@@ -118,7 +118,7 @@ RULES = [
          params={"conditions": [{"feature": "delivered_orders", "op": "lt", "value": 1},
                                 {"feature": "open_cod_orders", "op": "gte", "value": 2}], "points": 40},
          reason_template="Tài khoản chưa nhận đơn nào đã có {open_cod_orders} đơn COD đang chờ giao",
-         note="ADR-014: luật mới"),
+         note="Quy tắc mới: tài khoản mới treo nhiều đơn COD"),
     # ADR-016: farm nối chuỗi (thiết bị -> SĐT -> địa chỉ), mỗi cặp chung một thứ nên R02/R03/R12 không thấy.
     # Chỉ xét cụm tài khoản MỚI nối qua CẢ thiết bị LẪN điểm nhận hàng (SĐT / địa chỉ); cụm chỉ chung nơi nhận hàng
     # đã có R03 / R11, chỉ chung máy đã có R02. Độ mạnh "vừa":
@@ -130,7 +130,7 @@ RULES = [
                                 {"feature": "cluster_voucher_accounts_30d", "op": "gte", "value": 5}], "points": 40},
          reason_template="{cluster_voucher_accounts_30d} tài khoản mới nối nhau qua {cluster_link_types} loại điểm chung "
                          "cùng thử mã giảm giá",
-         note="ADR-016: luật mới"),
+         note="Quy tắc mới: cụm tài khoản mới nối chuỗi cùng gom mã"),
     # ADR-013: R16 CHỈ trừ điểm tin cậy tài khoản (contexts rỗng: không cộng vào điểm voucher / COD của giao dịch).
     # Chung 1 điểm (người nhà dùng chung máy) thì không bị gỡ mã sớm; kẻ né khóa đi tiếp tới bước đặt hàng, nơi biết
     # đủ thiết bị + SĐT + địa chỉ, và bị khóa thanh toán khi chung >= 2 điểm (service._linked_enforcement).
@@ -141,7 +141,7 @@ RULES = [
          params={"feature": "banned_link_types_90d", "tiers": [{"gte": 2, "points": 60}, {"gte": 1, "points": 35}]},
          reason_template="Dùng chung {value} loại điểm (thiết bị, SĐT, địa chỉ) với tài khoản đang bị khóa "
                          "(ngưỡng {threshold})",
-         note="ADR-013: chỉ trừ điểm tin cậy; 1 điểm chung = 35"),
+         note="Chỉ trừ điểm tin cậy; 1 điểm chung = 35"),
 ]
 
 # Bậc điểm tin cậy (bộ luật v3): dưới case_below thì mở case lúc đặt hàng; từ cod_off_at_or_below trở xuống thì tắt COD.

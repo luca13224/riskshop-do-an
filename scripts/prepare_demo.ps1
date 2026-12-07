@@ -35,6 +35,6 @@ if ($s -and $s.decisions_7d -ge 50 -and $s.missing_accounts.Count -eq 0) {
 } else { Write-Bad "dữ liệu chưa như mong đợi: $($s | ConvertTo-Json -Compress)"; exit 1 }
 
 Write-Host ""
-Write-Host "Sẵn sàng demo. Tài khoản: admin1/admin2/admin3@test.com (Admin / Risk Manager / Analyst)," -ForegroundColor Green
+Write-Host "Sẵn sàng demo. Tài khoản: admin1/admin2/admin3@test.com (quản trị viên / quản lý rủi ro / chuyên viên rủi ro)," -ForegroundColor Green
 Write-Host "user1/user2/user3@test.com (khách), mật khẩu chung 11111111." -ForegroundColor Green
 Write-Host "Nếu backend đang chạy thì không cần khởi động lại. Kịch bản: docs\KICH_BAN_DEMO.md"
