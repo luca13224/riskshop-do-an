@@ -61,7 +61,7 @@ Vai trò từng file code: [docs/KIEN_TRUC.md](docs/KIEN_TRUC.md) mục 5.
 | [docs/TONG_QUAN.md](docs/TONG_QUAN.md) | Đọc đầu tiên: vấn đề, mục tiêu O1–O9, phạm vi, hiện trạng, rủi ro |
 | [docs/NGUON_SU_THAT.md](docs/NGUON_SU_THAT.md) | Số liệu đã xác minh và các điểm còn mâu thuẫn |
 | [docs/CHUAN_NGON_NGU.md](docs/CHUAN_NGON_NGU.md) | Cách gọi thống nhất, từ điển thuật ngữ, cách viết |
-| [docs/YEU_CAU.md](docs/YEU_CAU.md) | Yêu cầu chức năng, phi chức năng, quy tắc nghiệp vụ, use case |
+| [docs/YEU_CAU.md](docs/YEU_CAU.md) | Yêu cầu chức năng, phi chức năng, quy tắc nghiệp vụ, use hồ sơ |
 | [docs/KIEN_TRUC.md](docs/KIEN_TRUC.md) | Kiến trúc, luồng xử lý, bản đồ mã nguồn, khả năng tích hợp |
 | [docs/BO_LUAT_RUI_RO.md](docs/BO_LUAT_RUI_RO.md) | Đặc trưng, 18 quy tắc R01–R18, ma trận quyết định |
 | [docs/ERD.md](docs/ERD.md) | Thiết kế cơ sở dữ liệu |

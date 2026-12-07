@@ -16,7 +16,7 @@ import { formatDateTime } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
 const STATUS_TEXT: Record<LabRun["status"], string> = {
-  queued: "Đang chờ worker",
+  queued: "Đang chờ xử lý nền",
   running: "Đang chạy",
   done: "Hoàn tất",
   failed: "Lỗi",
@@ -33,13 +33,13 @@ export function AttackLabPage() {
 
   if (me && me.role !== "admin") {
     return (
-      <p className="text-muted-foreground">Attack Lab chỉ dành cho Admin.</p>
+      <p className="text-muted-foreground">Mô phỏng tấn công chỉ dành cho Quản trị viên.</p>
     )
   }
   if (scenarios.error instanceof ApiError && scenarios.error.status === 404) {
     return (
       <p className="text-muted-foreground">
-        Attack Lab chỉ có trong môi trường thử nghiệm.
+        Mô phỏng tấn công chỉ có trong môi trường thử nghiệm.
       </p>
     )
   }
@@ -53,21 +53,21 @@ export function AttackLabPage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight">
-            <FlaskConical className="size-6" /> Attack Lab
+            <FlaskConical className="size-6" /> Mô phỏng tấn công
           </h1>
           <p className="text-sm text-muted-foreground">
             Chạy kịch bản tấn công và kịch bản người dùng hợp lệ qua API thật.
-            Mở Live Monitor ở tab khác để xem Risk Engine phản ứng.
+            Mở trang Giám sát trực tiếp ở tab khác để xem bộ máy đánh giá rủi ro phản ứng.
           </p>
         </div>
         <Button variant="outline" size="sm" asChild>
-          <Link to="/console/monitor">Mở Live Monitor</Link>
+          <Link to="/console/monitor">Mở Giám sát trực tiếp</Link>
         </Button>
       </div>
 
       <p className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
         Môi trường thử nghiệm: mỗi lần chạy tạo một nhóm tài khoản khách ảo.
-        Chỉ Admin dùng được, mọi lần chạy đều ghi vào Audit Log.
+        Chỉ Quản trị viên dùng được, mọi lần chạy đều ghi vào Nhật ký hoạt động.
       </p>
 
       {scenarios.isPending ? (

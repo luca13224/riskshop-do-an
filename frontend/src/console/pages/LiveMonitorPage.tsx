@@ -33,10 +33,10 @@ export function LiveMonitorPage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">
-            Live Monitor
+            Giám sát trực tiếp
           </h1>
           <p className="text-sm text-muted-foreground">
-            Mọi quyết định của Risk Engine, mới nhất ở trên. Bấm một dòng để xem
+            Mọi quyết định của bộ máy đánh giá rủi ro, mới nhất ở trên. Bấm một dòng để xem
             vì sao.
           </p>
         </div>

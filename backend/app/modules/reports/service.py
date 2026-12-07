@@ -18,10 +18,10 @@ from app.core.time import utcnow
 COD_FAILED_COST = 30_000  # chi phí giao + hoàn một đơn COD thất bại (VND)
 
 ASSUMPTIONS = [
-    "Giá trị voucher ngăn được = tổng mức giảm của voucher bị gỡ, mỗi tài khoản và mỗi mã tính một lần.",
+    "Giá trị mã giảm giá ngăn được = tổng mức giảm của mã giảm giá bị gỡ, mỗi tài khoản và mỗi mã tính một lần.",
     f"Mỗi đơn COD rủi ro bị chuyển sang trả trước hoặc bị từ chối sau xác minh tránh được {COD_FAILED_COST:,}đ"
     " chi phí giao và hoàn hàng.".replace(",", "."),
-    "Tỷ lệ chính xác của luật = số case kết luận lạm dụng / số case đã kết luận có luật đó khớp.",
+    "Tỷ lệ chính xác của quy tắc = số hồ sơ kết luận lạm dụng / số hồ sơ đã kết luận có quy tắc đó khớp.",
 ]
 
 

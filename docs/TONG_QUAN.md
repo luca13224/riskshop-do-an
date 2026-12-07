@@ -40,7 +40,7 @@ Phân quyền kiểm tra ở backend: gọi thẳng API khi không đủ quyền
 
 ## 4. Mục tiêu đo được
 
-> Bản đề xuất ngày 2026-11-03, **chờ GVHD duyệt**. Viết sau các lần đo đầu tiên nên O4 giữ nguyên chỉ tiêu FPR ≤ 5% của đề cương và báo cáo trung thực là chưa đạt. Kết luận đạt hay chưa đạt chỉ dùng tập test seed mới, chạy một lần sau khi khóa quy tắc. Đơn vị đo: tài khoản. Số liệu mới nhất ở KIEM_THU mục 3q.
+> Bản đề xuất ngày 2026-11-03, **chờ GVHD duyệt**. Viết sau các lần đo đầu tiên nên O4 giữ nguyên chỉ tiêu FPR ≤ 5% của đề cương và báo cáo trung thực là chưa đạt. Kết luận đạt hay chưa đạt chỉ dùng tập kiểm thử seed mới, chạy một lần sau khi khóa quy tắc. Đơn vị đo: tài khoản. Số liệu mới nhất ở KIEM_THU mục 3q.
 
 | Mã | Mục tiêu | Chỉ số | Ngưỡng | Kết quả mới nhất | Đánh giá |
 |---|---|---|---|---|---|

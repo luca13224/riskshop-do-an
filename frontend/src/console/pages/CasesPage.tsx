@@ -21,10 +21,10 @@ export function CasesPage() {
   return (
     <div className="grid gap-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Case</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Hồ sơ rủi ro</h1>
         <p className="text-sm text-muted-foreground">
-          Hệ thống tự mở case khi quyết định rủi ro cần người xem xét; các tài
-          khoản cùng cụm được gom chung một case.
+          Hệ thống tự mở hồ sơ khi quyết định rủi ro cần người xem xét; các tài
+          khoản cùng cụm được gom chung một hồ sơ.
         </p>
       </div>
 
@@ -52,14 +52,14 @@ export function CasesPage() {
         <p className="text-destructive">{cases.error.message}</p>
       ) : cases.data.length === 0 ? (
         <p className="rounded-xl border p-8 text-center text-muted-foreground">
-          Không có case nào.
+          Không có hồ sơ nào.
         </p>
       ) : (
         <div className="overflow-x-auto rounded-xl border">
           <table className="w-full text-sm">
             <thead className="bg-muted/50 text-left text-muted-foreground">
               <tr>
-                <th className="px-3 py-2 font-medium">Case</th>
+                <th className="px-3 py-2 font-medium">Hồ sơ</th>
                 <th className="px-3 py-2 font-medium">Chính sách</th>
                 <th className="px-3 py-2 font-medium">Đối tượng</th>
                 <th className="px-3 py-2 font-medium">Điểm cao nhất</th>

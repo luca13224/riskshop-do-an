@@ -8,18 +8,18 @@ import { cn } from "@/lib/utils"
 
 const FILTERS = [
   { value: "", label: "Tất cả" },
-  { value: "case", label: "Case" },
-  { value: "rule", label: "Luật" },
-  { value: "lab_run", label: "Attack Lab" },
+  { value: "case", label: "Hồ sơ" },
+  { value: "rule", label: "Quy tắc" },
+  { value: "lab_run", label: "Mô phỏng tấn công" },
   { value: "user", label: "Khách hàng" },
   { value: "appeal", label: "Khiếu nại" },
 ]
 
 const ACTION_LABELS: Record<string, string> = {
-  "case.claim": "Nhận xử lý case",
-  "case.resolve": "Kết luận case",
-  "rule.new_version": "Tạo phiên bản luật",
-  "lab.start": "Chạy kịch bản Attack Lab",
+  "case.claim": "Nhận xử lý hồ sơ",
+  "case.resolve": "Kết luận hồ sơ",
+  "rule.new_version": "Tạo phiên bản quy tắc",
+  "lab.start": "Chạy kịch bản mô phỏng tấn công",
   "user.reveal_contact": "Xem thông tin liên hệ khách",
   "appeal.resolve": "Kết luận khiếu nại",
   "account.restrict": "Tự động khóa mua hàng",
@@ -28,8 +28,8 @@ const ACTION_LABELS: Record<string, string> = {
 }
 
 const ENTITY_LABELS: Record<string, string> = {
-  case: "Case",
-  rule: "Luật",
+  case: "Hồ sơ",
+  rule: "Quy tắc",
   lab_run: "Lần chạy",
   user: "Khách hàng",
   appeal: "Khiếu nại",
@@ -62,7 +62,7 @@ const VALUE_LABELS: Record<string, string> = {
   purchase_cooldown: "Tạm khóa 24 giờ",
   purchase_ban: "Khóa vô thời hạn",
   purchase_linked: "Khóa do liên kết",
-  voucher: "Voucher",
+  voucher: "Mã giảm giá",
   cod: "COD",
   farm_voucher: "Gom mã bằng nhiều tài khoản",
   family_wifi: "Gia đình dùng chung Wi-Fi",
@@ -117,7 +117,7 @@ export function AuditLogPage() {
   if (me && me.role === "analyst") {
     return (
       <p className="text-muted-foreground">
-        Audit Log chỉ dành cho Risk Manager và Admin.
+        Nhật ký hoạt động chỉ dành cho Quản lý rủi ro và Quản trị viên.
       </p>
     )
   }
@@ -125,7 +125,7 @@ export function AuditLogPage() {
   return (
     <div className="grid gap-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Audit Log</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Nhật ký hoạt động</h1>
         <p className="text-sm text-muted-foreground">
           Nhật ký mọi thao tác của nhân viên. Chỉ ghi thêm; không có chức năng
           sửa hay xóa.

@@ -66,7 +66,7 @@ export function BacktestPanel({
         <div className="grid gap-3" aria-live="polite">
           <p>
             Phát lại <b className="tabular-nums">{r.decisions_scanned.toLocaleString("vi-VN")}</b> lượt chấm điểm trong{" "}
-            {r.days} ngày: luật khớp <b className="tabular-nums">{r.hits_old}</b>
+            {r.days} ngày: quy tắc khớp <b className="tabular-nums">{r.hits_old}</b>
             <ArrowRight className="mx-1 inline size-3.5" aria-label="thành" />
             <b className="tabular-nums">{r.hits_new}</b> lượt.
           </p>
@@ -79,8 +79,8 @@ export function BacktestPanel({
             <ul className="grid list-disc gap-1 pl-4">
               {r.replay_agreement !== null && (
                 <li>
-                  Phát lại bằng luật hiện tại khớp {Math.round(r.replay_agreement * 100)}% quyết định thật
-                  {r.replay_agreement < 1 && "; phần lệch thường do quyết định cũ dùng phiên bản luật trước đó"}.
+                  Phát lại bằng quy tắc hiện tại khớp {Math.round(r.replay_agreement * 100)}% quyết định thật
+                  {r.replay_agreement < 1 && "; phần lệch thường do quyết định cũ dùng phiên bản quy tắc trước đó"}.
                 </li>
               )}
               {r.truncated && <li>Chỉ xét 20.000 lượt gần nhất.</li>}

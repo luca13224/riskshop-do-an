@@ -91,7 +91,7 @@ function Impact({ k }: { k: Kpi }) {
         <Stat
           label="Khách hợp lệ bị giữ nhầm"
           value={String(k.impact.legit_customers_held_by_mistake)}
-          hint="Case kết luận không vi phạm"
+          hint="Hồ sơ kết luận không vi phạm"
         />
       </div>
     </section>
@@ -104,15 +104,15 @@ function RuleTable({ k }: { k: Kpi }) {
   const maxHits = Math.max(1, ...rules.map((r) => r.hits))
   return (
     <Panel
-      title="Hiệu quả từng luật"
-      subtitle="Số lần khớp trong kỳ; tỷ lệ chính xác = case xác nhận lạm dụng / case đã kết luận"
+      title="Hiệu quả từng quy tắc"
+      subtitle="Số lần khớp trong kỳ; tỷ lệ chính xác = hồ sơ xác nhận lạm dụng / hồ sơ đã kết luận"
       className="viz"
     >
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="text-left text-xs text-muted-foreground">
             <tr>
-              <th className="py-2 pr-3 font-medium">Luật</th>
+              <th className="py-2 pr-3 font-medium">Quy tắc</th>
               <th className="py-2 pr-3 font-medium">Số lần khớp</th>
               <th className="hidden py-2 pr-3 text-right font-medium sm:table-cell">Lạm dụng / Không vi phạm</th>
               <th className="py-2 text-right font-medium">Chính xác</th>
@@ -138,7 +138,7 @@ function RuleTable({ k }: { k: Kpi }) {
                 </td>
                 <td className="py-2 text-right tabular-nums">
                   {r.precision === null ? (
-                    <span className="text-xs whitespace-nowrap text-muted-foreground" title="Chưa có case nào kết luận">—</span>
+                    <span className="text-xs whitespace-nowrap text-muted-foreground" title="Chưa có hồ sơ nào kết luận">—</span>
                   ) : (
                     `${Math.round(r.precision * 100)}%`
                   )}
@@ -159,14 +159,14 @@ function Operations({ k }: { k: Kpi }) {
   return (
     <Panel title="Vận hành" subtitle="Thời gian xử lý đo trực tiếp tại máy chủ">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat label="Chấm điểm p95" value={ms(k.latency_ms.p95)} hint={`p50 ${ms(k.latency_ms.p50)} · ${k.latency_ms.samples} lượt`} />
-        <Stat label="Lỗi Risk Engine" value={String(k.decisions.engine_errors)} hint="đã dùng phương án dự phòng" />
+        <Stat label="Thời gian chấm điểm (p95)" value={ms(k.latency_ms.p95)} hint={`p50 ${ms(k.latency_ms.p50)} · ${k.latency_ms.samples} lượt`} />
+        <Stat label="Lỗi chấm điểm" value={String(k.decisions.engine_errors)} hint="đã dùng phương án dự phòng" />
         <Stat
-          label="Case chờ / đang xử lý"
+          label="Hồ sơ chờ / đang xử lý"
           value={`${k.cases.by_status.OPEN} / ${k.cases.by_status.IN_REVIEW}`}
         />
         <Stat
-          label="Xử lý case trung bình"
+          label="Thời gian xử lý hồ sơ trung bình"
           value={k.cases.avg_resolve_minutes === null ? "—" : `${k.cases.avg_resolve_minutes} phút`}
           hint={`${k.cases.by_status.CONFIRMED_ABUSE} lạm dụng · ${k.cases.by_status.CLEARED} không vi phạm`}
         />

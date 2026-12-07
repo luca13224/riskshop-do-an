@@ -28,7 +28,7 @@ import { formatDateTime, formatVND } from "@/lib/format"
 import { OrderStatusBadge } from "@/shop/components/OrderStatusBadge"
 
 const ACTION_TEXT: Record<string, string> = {
-  open: "Hệ thống mở case",
+  open: "Hệ thống mở hồ sơ",
   claim: "Nhận xử lý",
   resolve: "Kết luận",
 }
@@ -43,7 +43,7 @@ export function CaseDetailPage() {
       <div className="grid gap-4">
         <p className="text-destructive">{kase.error.message}</p>
         <Link to="/console/cases" className="text-sm underline">
-          Về danh sách case
+          Về danh sách hồ sơ
         </Link>
       </div>
     )
@@ -58,7 +58,7 @@ export function CaseDetailPage() {
             to="/console/cases"
             className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
           >
-            <ArrowLeft className="size-4" /> Danh sách case
+            <ArrowLeft className="size-4" /> Danh sách hồ sơ
           </Link>
           <h1 className="mt-1 font-mono text-2xl font-semibold">
             {c.case_code}
@@ -227,13 +227,13 @@ function ActionPanel({ kase: c }: { kase: CaseDetail }) {
             onClick={() => claim.mutate(c.case_code)}
             disabled={claim.isPending}
           >
-            Nhận xử lý case này
+            Nhận xử lý hồ sơ này
           </Button>
         )}
 
         {c.status === "IN_REVIEW" && c.assigned_to_name !== me?.full_name && (
           <p className="text-muted-foreground">
-            Case đang do {c.assigned_to_name} xử lý.
+            Hồ sơ đang do {c.assigned_to_name} xử lý.
           </p>
         )}
 

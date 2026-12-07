@@ -16,7 +16,7 @@ const FEATURE_LABELS: Record<string, string> = {
   open_cod_orders: "Số đơn COD đang chờ giao",
   cluster_link_types: "Số loại điểm chung trong cụm",
   cluster_voucher_accounts_30d: "Số tài khoản mới trong cụm đã thử mã",
-  cod_fail_rate_smoothed: "Tỷ lệ giao COD thất bại (đã làm mượt)",
+  cod_fail_rate_smoothed: "Tỷ lệ giao COD thất bại (đã làm trơn)",
   cod_finished: "Số đơn COD đã kết thúc",
   account_age_hours: "Tuổi tài khoản (giờ)",
   voucher_new_user: "Dùng mã người mới",
@@ -34,6 +34,8 @@ const OP_LABELS: Record<string, string> = {
   gte: "≥",
   eq: "=",
 }
+
+const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1)
 
 const label = (feature: unknown) =>
   FEATURE_LABELS[String(feature)] ?? String(feature)
@@ -94,7 +96,7 @@ function TierRows({
       {tiers.map((t, i) => (
         <li key={i} className="flex flex-wrap items-center gap-2">
           <span className="text-muted-foreground">
-            Khi {label(feature).toLowerCase()} ≥
+            Khi {lowerFirst(label(feature))} ≥
           </span>
           <NumberField
             value={t.gte}
@@ -141,7 +143,7 @@ export function RuleParamsEditor({
       <div className="grid gap-2">
         <p className="flex flex-wrap items-center gap-2">
           <span className="text-muted-foreground">
-            Chỉ xét khi {label(params.count_feature).toLowerCase()} ≥
+            Chỉ xét khi {lowerFirst(label(params.count_feature))} ≥
           </span>
           <NumberField
             value={params.min_count as number}

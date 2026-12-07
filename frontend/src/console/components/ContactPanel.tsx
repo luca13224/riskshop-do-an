@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label"
 import { CONTACT_ROLES, useMe, useRevealContact } from "@/lib/api/auth"
 
 // Thông tin liên hệ của khách trong case. Mặc định chỉ thấy email đã che;
-// Risk Manager/Admin ghi lý do để xem đầy đủ, mỗi lần xem được ghi vào audit log.
+// Risk Manager/Admin ghi lý do để xem đầy đủ, mỗi lần xem được ghi vào nhật ký hoạt động.
 export function ContactPanel({
   userId,
   maskedEmail,
@@ -41,7 +41,7 @@ export function ContactPanel({
               <dd>{contact.phone ?? "Chưa có"}</dd>
             </dl>
             <p className="text-muted-foreground">
-              Lần xem này đã được ghi vào audit log. Tải lại trang thì thông tin
+              Lần xem này đã được ghi vào nhật ký hoạt động. Tải lại trang thì thông tin
               sẽ bị che lại.
             </p>
           </>
@@ -77,7 +77,7 @@ export function ContactPanel({
               </form>
             ) : (
               <p className="text-muted-foreground">
-                Chỉ Risk Manager hoặc Admin được xem thông tin liên hệ đầy đủ.
+                Chỉ Quản lý rủi ro hoặc Quản trị viên được xem thông tin liên hệ đầy đủ.
               </p>
             )}
             {reveal.error && (

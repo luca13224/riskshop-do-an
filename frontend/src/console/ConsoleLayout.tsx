@@ -40,14 +40,14 @@ const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
     title: "Giám sát",
     items: [
       { to: "/console", label: "Tổng quan", icon: LayoutDashboard, end: true },
-      { to: "/console/monitor", label: "Live Monitor", icon: Activity },
+      { to: "/console/monitor", label: "Giám sát trực tiếp", icon: Activity },
       { to: "/console/reports", label: "Báo cáo", icon: BarChart3 },
     ],
   },
   {
     title: "Xử lý",
     items: [
-      { to: "/console/cases", label: "Case", icon: FolderOpen, badge: "cases" },
+      { to: "/console/cases", label: "Hồ sơ rủi ro", icon: FolderOpen, badge: "cases" },
       {
         to: "/console/appeals",
         label: "Khiếu nại",
@@ -61,13 +61,13 @@ const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
   {
     title: "Cấu hình",
     items: [
-      { to: "/console/rules", label: "Luật rủi ro", icon: SlidersHorizontal },
-      { to: "/console/lab", label: "Attack Lab", icon: FlaskConical, roles: LAB_ROLES },
+      { to: "/console/rules", label: "Quy tắc rủi ro", icon: SlidersHorizontal },
+      { to: "/console/lab", label: "Mô phỏng tấn công", icon: FlaskConical, roles: LAB_ROLES },
     ],
   },
   {
     title: "Kiểm soát",
-    items: [{ to: "/console/audit", label: "Audit Log", icon: ScrollText, roles: AUDIT_ROLES }],
+    items: [{ to: "/console/audit", label: "Nhật ký hoạt động", icon: ScrollText, roles: AUDIT_ROLES }],
   },
 ]
 const ALL_ITEMS = NAV_GROUPS.flatMap((g) => g.items)
@@ -272,7 +272,7 @@ function QuickJump() {
     if (c.startsWith("CS")) navigate(`/console/cases/${c}`)
     else if (c.startsWith("AP")) navigate(`/console/appeals/${c}`)
     else {
-      setHint("Nhập mã case (CS…) hoặc mã khiếu nại (AP…)")
+      setHint("Nhập mã hồ sơ (CS…) hoặc mã khiếu nại (AP…)")
       return
     }
     setCode("")
@@ -292,8 +292,8 @@ function QuickJump() {
           setCode(e.target.value)
           setHint(null)
         }}
-        aria-label="Mở nhanh theo mã case hoặc mã khiếu nại"
-        placeholder="Mở nhanh: mã case CS… hoặc khiếu nại AP…"
+        aria-label="Mở nhanh theo mã hồ sơ hoặc mã khiếu nại"
+        placeholder="Mở nhanh: mã hồ sơ CS… hoặc khiếu nại AP…"
         className="h-9 w-full rounded-lg border bg-muted/40 pr-3 pl-9 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-primary/60 focus-visible:ring-2 focus-visible:ring-primary/30"
       />
       {hint && (

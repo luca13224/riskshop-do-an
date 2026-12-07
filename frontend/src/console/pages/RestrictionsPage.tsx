@@ -251,7 +251,7 @@ function Row({ r, canManage }: { r: RestrictionRow; canManage: boolean }) {
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             {r.case_code && (
               <Link to={`/console/cases/${r.case_code}`} className="text-xs text-primary whitespace-nowrap hover:underline">
-                Xem case
+                Xem hồ sơ
               </Link>
             )}
             {canManage && r.status === "active" && (
@@ -278,7 +278,7 @@ function Row({ r, canManage }: { r: RestrictionRow; canManage: boolean }) {
               }}
             >
               <label htmlFor={`lift-${r.id}`} className="text-sm">
-                Lý do gỡ khóa (ghi vào audit log):
+                Lý do gỡ khóa (ghi vào nhật ký hoạt động):
               </label>
               <Input
                 id={`lift-${r.id}`}

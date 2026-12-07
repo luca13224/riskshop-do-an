@@ -2,7 +2,7 @@
 
 > Thiết kế gốc ngày 2026-10-30, đã cài đặt; cập nhật 2026-12-08: bổ sung 4 bảng ra đời sau bản đầu (mục cuối). Hiện có 33 bảng; nguồn đúng nhất là `backend/app/modules/*/models.py`.
 > CSDL: MariaDB 10.11 (InnoDB, `utf8mb4_unicode_ci`). Quy ước theo skill `db-design`: tiền là `BIGINT` theo đồng, thời gian lưu UTC, mọi bảng có `created_at`.
-> Đầu vào: `KICH_BAN_DEMO.md` (màn hình, vai trò), `BO_LUAT_RUI_RO.md` (đặc trưng F01–F11, luật, ma trận quyết định).
+> Đầu vào: `KICH_BAN_DEMO.md` (màn hình, vai trò), `BO_LUAT_RUI_RO.md` (đặc trưng F01–F11, quy tắc, ma trận quyết định).
 > Mức: bảng không đánh dấu là **MVP**; bảng đánh dấu (R) là Recommended.
 
 ## 1. Tổng quan theo nhóm
@@ -13,8 +13,8 @@
 | Bán hàng | `products`, `carts`, `cart_items`, `vouchers`, `voucher_redemptions`, `orders`, `order_items`, `shipment_events` | catalog, cart, promotion, order, fulfillment |
 | Sự kiện | `events` | events |
 | Rủi ro | `rules`, `rule_versions`, `decision_policies`, `risk_decisions`, `rule_hits`, `account_risk_profiles` (R) | rules, risk |
-| Xử lý case | `risk_cases`, `case_decisions`, `case_actions`, `appeals` (R) | cases |
-| Vận hành | `audit_logs`, `jobs` | audit, worker |
+| Xử lý hồ sơ | `risk_cases`, `case_decisions`, `case_actions`, `appeals` (R) | cases |
+| Vận hành | `audit_logs`, `jobs` | audit, tiến trình xử lý nền |
 | Thực nghiệm | `sim_runs`, `sim_labels` | simulator |
 
 Tổng: **29 bảng** (27 MVP + 2 Recommended). `account_risk_profiles` chưa vẽ trong sơ đồ vì là Recommended (xem mục 8).
@@ -166,7 +166,7 @@ erDiagram
   }
 ```
 
-## 3. Nhóm rủi ro, case và vận hành
+## 3. Nhóm rủi ro, hồ sơ và vận hành
 
 ```mermaid
 erDiagram
@@ -327,7 +327,7 @@ erDiagram
 
 ## 4. Đặc trưng → bảng → index
 
-Mỗi luật cần đếm nhanh trong một cửa sổ thời gian, nên index được thiết kế **theo đúng câu truy vấn**:
+Mỗi quy tắc cần đếm nhanh trong một cửa sổ thời gian, nên index được thiết kế **theo đúng câu truy vấn**:
 
 | Đặc trưng | Truy vấn (ý tưởng) | Bảng | Index |
 |---|---|---|---|
@@ -335,7 +335,7 @@ Mỗi luật cần đếm nhanh trong một cửa sổ thời gian, nên index �
 | F02 tài khoản mới / thiết bị / 30 ngày | đếm `user_id` trong `user_devices` có `device_id = ?` và `last_seen_at ≥ now − 30d`, JOIN `users` có `created_at ≥ now − 7d` | user_devices, users | `(device_id, last_seen_at)` |
 | F03 tài khoản / địa chỉ / 30 ngày | đếm `DISTINCT user_id` trong `addresses` có `norm_hash = ?` và `created_at ≥ now − 30d` | addresses | `(norm_hash, created_at)` |
 | F04 tài khoản mới / IP / 24 giờ | như F02, trên `user_ips` | user_ips, users | `(ip_hash, last_seen_at)` |
-| F05 lần thử voucher / thiết bị / 10 phút | đếm `events` loại `voucher_attempt` theo `device_id` | events | `(device_id, event_type, occurred_at)` |
+| F05 lần thử mã giảm giá / thiết bị / 10 phút | đếm `events` loại `voucher_attempt` theo `device_id` | events | `(device_id, event_type, occurred_at)` |
 | F06 đăng ký → đặt hàng, lượt xem sản phẩm | `events` theo `user_id` / `session_id` | events | `(user_id, event_type, occurred_at)` |
 | F07, F08 đơn COD đã kết thúc, thất bại | đếm `orders` có `payment_method = COD` và `status IN (DELIVERED, DELIVERY_FAILED)` của user | orders | `(user_id, payment_method, status)` |
 | F09 đơn giao thành công | đếm `orders` có `status = DELIVERED` | orders | như trên |
@@ -348,36 +348,36 @@ Mỗi luật cần đếm nhanh trong một cửa sổ thời gian, nên index �
 
 | Ràng buộc | Chống chuyện gì |
 |---|---|
-| `UNIQUE(voucher_redemptions.voucher_id, user_id)` | Một tài khoản dùng một voucher hai lần (kể cả hai request đồng thời) |
-| `UPDATE vouchers SET redeemed_count = redeemed_count + 1 WHERE id = ? AND (max_redemptions IS NULL OR redeemed_count < max_redemptions)` rồi kiểm tra số dòng bị ảnh hưởng | Voucher bị dùng quá tổng số lượt khi nhiều người giành cùng lúc |
+| `UNIQUE(voucher_redemptions.voucher_id, user_id)` | Một tài khoản dùng một mã giảm giá hai lần (kể cả hai request đồng thời) |
+| `UPDATE vouchers SET redeemed_count = redeemed_count + 1 WHERE id = ? AND (max_redemptions IS NULL OR redeemed_count < max_redemptions)` rồi kiểm tra số dòng bị ảnh hưởng | Mã giảm giá bị dùng quá tổng số lượt khi nhiều người giành cùng lúc |
 | `UNIQUE(orders.user_id, idempotency_key)` | Bấm đặt hàng 2 lần, hoặc mạng gửi lại request, tạo ra 2 đơn |
-| `UNIQUE(risk_cases.open_cluster_key)` | Hai case đang mở cho cùng một cụm. MariaDB không có partial unique index, nên dùng cột chỉ có giá trị khi case mở và `NULL` khi đóng (UNIQUE cho phép nhiều NULL) |
-| `UNIQUE(rule_versions.rule_id, version)` | Trùng số phiên bản luật |
+| `UNIQUE(risk_cases.open_cluster_key)` | Hai hồ sơ đang mở cho cùng một cụm. MariaDB không có partial unique index, nên dùng cột chỉ có giá trị khi hồ sơ mở và `NULL` khi đóng (UNIQUE cho phép nhiều NULL) |
+| `UNIQUE(rule_versions.rule_id, version)` | Trùng số phiên bản quy tắc |
 | `risk_decisions`, `rule_hits`, `audit_logs`, `events`, `case_actions`, `shipment_events`: **chỉ ghi thêm** | Sửa hoặc xóa dấu vết. Override tạo quyết định mới trỏ về quyết định cũ |
-| `jobs`: lấy việc bằng `SELECT ... FOR UPDATE SKIP LOCKED` | Hai worker cùng xử lý một job (MariaDB hỗ trợ từ 10.6) |
+| `jobs`: lấy việc bằng `SELECT ... FOR UPDATE SKIP LOCKED` | Hai tiến trình xử lý nền cùng xử lý một job (MariaDB hỗ trợ từ 10.6) |
 
 ## 6. Dữ liệu cá nhân
 
 | Dữ liệu | Lưu thế nào | Ai được xem |
 |---|---|---|
-| IP | `ip_hash` (SHA-256 có salt, để đếm) + `ip_masked` (để hiển thị). **Không lưu IP gốc** | Analyst thấy bản che |
-| Địa chỉ | Đầy đủ (cần để giao hàng) + `norm_hash` để so khớp | Analyst thấy phường/quận/tỉnh; địa chỉ chi tiết chỉ Admin |
-| Email | Đầy đủ (dùng để đăng nhập) | Mọi API Console trả bản che (`mi***@gmail.com`), che ở backend (`app/core/privacy.py`). Bản đầy đủ: Risk Manager/Admin bấm "Xem liên hệ", bắt buộc ghi lý do, ghi audit `user.reveal_contact` |
+| IP | `ip_hash` (SHA-256 có salt, để đếm) + `ip_masked` (để hiển thị). **Không lưu IP gốc** | Chuyên viên rủi ro thấy bản che |
+| Địa chỉ | Đầy đủ (cần để giao hàng) + `norm_hash` để so khớp | Chuyên viên rủi ro thấy phường/quận/tỉnh; địa chỉ chi tiết chỉ quản trị viên |
+| Email | Đầy đủ (dùng để đăng nhập) | Mọi API Console trả bản che (`mi***@gmail.com`), che ở backend (`app/core/privacy.py`). Bản đầy đủ: Quản lý rủi ro/Admin bấm "Xem liên hệ", bắt buộc ghi lý do, ghi audit `user.reveal_contact` |
 | Số điện thoại | Đầy đủ | Console không hiển thị; chỉ trả qua "Xem liên hệ" (có lý do + audit) |
 | Lần thử đăng nhập (`login_attempts`) | Chỉ `email_hash` và `ip_hash` (HMAC), không lưu email/IP gốc | Không hiển thị; chỉ dùng để đếm số lần sai |
 | Mật khẩu | Băm (bcrypt hoặc argon2) | Không ai |
-| `device_uid` | ID ngẫu nhiên, **không phải fingerprint thật** | Analyst |
+| `device_uid` | ID ngẫu nhiên, **không phải fingerprint thật** | Chuyên viên rủi ro |
 
 ## 7. Tách dữ liệu thực nghiệm
 
-- `sim_labels` chứa **nhãn thật** (persona nào là kẻ gian). **Module `risk` không bao giờ đọc bảng này.** Chỉ script đánh giá đọc nó, để so với quyết định của hệ thống. Đây là cách chống "gian lận" khi đánh giá.
+- `sim_labels` chứa **nhãn thật** (nhóm người dùng mô phỏng nào là kẻ gian). **Module `risk` không bao giờ đọc bảng này.** Chỉ script đánh giá đọc nó, để so với quyết định của hệ thống. Đây là cách chống "gian lận" khi đánh giá.
 - `sim_runs.dataset` phân biệt `dev`, `test`, `demo`; seed và cấu hình được lưu lại để chạy lại ra đúng kết quả.
 
 ## 8. Quyết định thiết kế cần Luca biết
 
 1. **Một bảng `users` cho cả khách lẫn nhân viên**, phân biệt bằng `role`. Đơn giản hơn hai bảng riêng. Đánh đổi: phải kiểm tra vai trò thật chặt ở mọi endpoint Console.
-2. **Không có bảng `account_risk_profiles` trong MVP:** F07–F10 tính trực tiếp từ `orders` (nhanh nhờ index). Bảng hồ sơ là Recommended, để worker cập nhật bất đồng bộ khi dữ liệu lớn.
-3. **Không lưu điểm "Trust Score" cố định cho từng tài khoản.** Điểm được tính lại cho từng hành động và lưu trong `risk_decisions`. Đây là thay đổi so với đề cương.
+2. **Không có bảng `account_risk_profiles` trong MVP:** F07–F10 tính trực tiếp từ `orders` (nhanh nhờ index). Bảng hồ sơ là Recommended, để tiến trình xử lý nền cập nhật bất đồng bộ khi dữ liệu lớn.
+3. **Không lưu điểm "Điểm tin cậy tài khoản" cố định cho từng tài khoản.** Điểm được tính lại cho từng hành động và lưu trong `risk_decisions`. Đây là thay đổi so với đề cương.
 4. **Bảng `categories` chưa có:** demo không cần danh mục sản phẩm. Thêm sau nếu muốn trang chủ đẹp hơn.
 
 ## 9. Việc tiếp theo
@@ -387,7 +387,7 @@ Mỗi luật cần đếm nhanh trong một cửa sổ thời gian, nên index �
 
 ## Bảng bổ sung sau bản đầu
 
-Bốn bảng dưới đây được thêm khi cài đặt các quyết định ADR-006, ADR-010, ADR-011 và kịch bản Attack Lab. Cột và chỉ mục lấy từ mã nguồn.
+Bốn bảng dưới đây được thêm khi cài đặt các quyết định ADR-006, ADR-010, ADR-011 và kịch bản Mô phỏng tấn công. Cột và chỉ mục lấy từ mã nguồn.
 
 | Bảng | Mục đích | Cột chính | Chỉ mục, ràng buộc |
 |---|---|---|---|

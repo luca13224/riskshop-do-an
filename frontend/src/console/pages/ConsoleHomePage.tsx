@@ -92,7 +92,7 @@ function StatCards({ data }: { data: Dashboard }) {
         label="Việc chờ xử lý"
         value={pending}
         tone={pending ? "warning" : "good"}
-        note={`${a.open_cases} case · ${a.open_appeals} khiếu nại · ${a.pending_orders} đơn giữ`}
+        note={`${a.open_cases} hồ sơ · ${a.open_appeals} khiếu nại · ${a.pending_orders} đơn giữ`}
         to="/console/cases"
       />
       <Stat
@@ -150,7 +150,7 @@ function Pipeline({ data }: { data: Dashboard }) {
   const steps: { label: string; value: number; to?: string; tone?: keyof typeof TONE }[] = [
     { label: "Đã chấm điểm", value: p.scored, to: "/console/monitor" },
     { label: "Bị gắn cờ", value: p.flagged, to: "/console/monitor", tone: p.flagged ? "warning" : undefined },
-    { label: "Case mở", value: p.cases_opened, to: "/console/cases" },
+    { label: "Hồ sơ mở", value: p.cases_opened, to: "/console/cases" },
     { label: "Đang xử lý", value: p.in_review, to: "/console/cases" },
     { label: "Khiếu nại", value: p.appeals, to: "/console/appeals" },
     { label: "Đã kết luận", value: p.resolved, to: "/console/cases", tone: "good" },
@@ -225,10 +225,10 @@ function SystemStatus({ data }: { data: Dashboard }) {
   const s = data.system
   const p95 = s.latency_p95_ms
   const rows: { label: string; value: string; ok: boolean; to?: string }[] = [
-    { label: "Bộ luật đang bật", value: `${s.rules_enabled} luật`, ok: true, to: "/console/rules" },
-    { label: "Chấm điểm p95", value: p95 == null ? "chưa có" : `${Math.round(p95)} ms`, ok: p95 == null || p95 <= 50 },
-    { label: "Worker", value: s.worker_ok ? "Đang chạy" : `${s.jobs_lagging} việc bị trễ`, ok: s.worker_ok },
-    { label: "Lỗi Risk Engine 24 giờ", value: String(s.engine_errors_24h), ok: s.engine_errors_24h === 0 },
+    { label: "Bộ quy tắc đang bật", value: `${s.rules_enabled} quy tắc`, ok: true, to: "/console/rules" },
+    { label: "Thời gian chấm điểm (p95)", value: p95 == null ? "chưa có" : `${Math.round(p95)} ms`, ok: p95 == null || p95 <= 50 },
+    { label: "Xử lý nền", value: s.worker_ok ? "Đang chạy" : `${s.jobs_lagging} việc bị trễ`, ok: s.worker_ok },
+    { label: "Lỗi chấm điểm 24 giờ", value: String(s.engine_errors_24h), ok: s.engine_errors_24h === 0 },
     {
       label: "Tài khoản đang bị khóa",
       value: String(s.active_restrictions),

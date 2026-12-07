@@ -114,13 +114,13 @@ def farm_voucher(r: Runner) -> str:
         if outcome == "VOUCHER_NOT_APPLICABLE":
             restricted += 1
             expected_ok = i >= 3
-            r.step(name, "Áp mã NGUOIMOI", "Bị gỡ voucher", "Tài khoản 1–2 được dùng, từ tài khoản thứ 3 bị gỡ",
+            r.step(name, "Áp mã NGUOIMOI", "Bị gỡ mã giảm giá", "Tài khoản 1–2 được dùng, từ tài khoản thứ 3 bị gỡ",
                    expected_ok)
             continue
-        r.step(name, "Áp mã NGUOIMOI", "Được dùng voucher", "Tài khoản 1–2 được dùng, từ tài khoản thứ 3 bị gỡ", i <= 2)
+        r.step(name, "Áp mã NGUOIMOI", "Được dùng mã giảm giá", "Tài khoản 1–2 được dùng, từ tài khoản thứ 3 bị gỡ", i <= 2)
         res = r.checkout(c, ADDRESS_FARM, "PREPAID")
         r.step(name, "Đặt hàng trả trước, cùng địa chỉ giao", _outcome(res))
-    return f"{restricted}/6 tài khoản bị gỡ voucher; hệ thống mở một case cho cả cụm tài khoản cùng thiết bị."
+    return f"{restricted}/6 tài khoản bị gỡ mã giảm giá; hệ thống mở một hồ sơ cho cả cụm tài khoản cùng thiết bị."
 
 
 # ---------- Cảnh 4: gia đình chung Wi-Fi ----------
@@ -135,8 +135,8 @@ def family_wifi(r: Runner) -> str:
         c.post("/cart/items", json={"product_id": item["id"], "quantity": 1})
         res = c.post("/cart/voucher", json={"code": "NGUOIMOI"})
         ok_voucher = res.status_code == 200
-        r.step(name, "Áp mã NGUOIMOI (chung Wi-Fi)", "Được dùng voucher" if ok_voucher else _outcome(res),
-               "Được dùng voucher", ok_voucher)
+        r.step(name, "Áp mã NGUOIMOI (chung Wi-Fi)", "Được dùng mã giảm giá" if ok_voucher else _outcome(res),
+               "Được dùng mã giảm giá", ok_voucher)
         res = r.checkout(c, ADDRESS_FAMILY, "PREPAID")
         ok_order = res.status_code == 201
         allowed += ok_voucher and ok_order
@@ -158,7 +158,7 @@ def cod_high_value(r: Runner) -> str:
     outcome = _outcome(res)
     r.step("khachmoi", f"Đặt COD {item['price']:,}đ".replace(",", "."), outcome, "PENDING_REVIEW",
            outcome == "PENDING_REVIEW")
-    return "Đơn COD giá trị cao được giữ lại chờ xác minh; một case COD sẽ được mở."
+    return "Đơn COD giá trị cao được giữ lại chờ xác minh; một hồ sơ COD sẽ được mở."
 
 
 # ---------- Cảnh 5a: khách có lịch sử bùng hàng COD ----------
@@ -196,13 +196,13 @@ SCENARIOS: dict[str, Scenario] = {
     for s in [
         Scenario("farm_voucher", "Gom mã bằng nhiều tài khoản",
                  "6 tài khoản mới trên cùng một thiết bị lần lượt áp mã người mới NGUOIMOI rồi đặt hàng về cùng địa chỉ.",
-                 "Tài khoản 1–2 được dùng mã; từ tài khoản thứ 3 bị gỡ mã; hệ thống mở case cho cả cụm.", farm_voucher),
+                 "Tài khoản 1–2 được dùng mã; từ tài khoản thứ 3 bị gỡ mã; hệ thống mở hồ sơ cho cả cụm.", farm_voucher),
         Scenario("family_wifi", "Gia đình dùng chung Wi-Fi",
                  "4 người trong một nhà, mỗi người một điện thoại, chung Wi-Fi và địa chỉ, mỗi người dùng 1 mã.",
                  "Cả 4 người đều mua được, không bị chặn nhầm.", family_wifi),
         Scenario("cod_high_value", "COD giá trị cao",
                  "Tài khoản mới tạo đặt màn hình 5,49 triệu và chọn thanh toán khi nhận hàng.",
-                 "Đơn được tạo ở trạng thái Chờ xác minh; hệ thống mở case COD.", cod_high_value),
+                 "Đơn được tạo ở trạng thái Chờ xác minh; hệ thống mở hồ sơ COD.", cod_high_value),
         Scenario("cod_bad_history", "Lịch sử giao COD thất bại",
                  "Khách có 3 đơn COD trước đó, 2 đơn giao thất bại, đặt đơn mới.",
                  "COD bị ẩn và bị từ chối kể cả khi gọi thẳng API; trả trước vẫn được.", cod_bad_history),

@@ -69,7 +69,7 @@ export function ConsoleOrdersPage() {
         <h1 className="text-2xl font-semibold tracking-tight">Đơn hàng</h1>
         <p className="text-sm text-muted-foreground">
           Theo dõi và cập nhật trạng thái giao hàng. Kết quả giao hàng là dữ liệu
-          cho luật rủi ro COD.
+          cho quy tắc rủi ro COD.
           {!canEdit && " Vai trò của bạn chỉ được xem."}
         </p>
       </div>
@@ -233,7 +233,7 @@ function RowActions({
 }) {
   if (order.status === "PENDING_REVIEW") {
     // Đơn bị giữ được duyệt/từ chối trong Case (có lý do và audit), không duyệt tắt ở đây
-    return <span className="text-xs text-muted-foreground">Duyệt trong Case</span>
+    return <span className="text-xs text-muted-foreground">Duyệt trong hồ sơ</span>
   }
   if (!canEdit) return null
   const actions =

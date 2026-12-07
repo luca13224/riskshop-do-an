@@ -206,4 +206,4 @@ def seed_rules(db: Session) -> int:
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     with SessionLocal() as session:
-        print(f"Đã thêm hoặc nâng phiên bản {seed_rules(session)} luật (tổng {len(RULES)} luật).")
+        print(f"Đã thêm hoặc nâng phiên bản {seed_rules(session)} quy tắc (tổng {len(RULES)} quy tắc).")

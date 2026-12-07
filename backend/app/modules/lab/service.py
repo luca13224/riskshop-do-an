@@ -70,7 +70,7 @@ def execute(db: Session, payload: dict,
         db.commit()
 
     def ship(order_code: str, status: str) -> None:
-        order_service.update_shipment(db, actor, order_code, status, "Attack Lab giả lập vận chuyển")
+        order_service.update_shipment(db, actor, order_code, status, "Mô phỏng tấn công giả lập vận chuyển")
 
     kwargs = {} if pause is None else {"pause": pause}
     runner = Runner(client_factory, record_step, ship, run.run_tag, **kwargs)

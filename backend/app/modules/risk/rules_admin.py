@@ -67,7 +67,7 @@ def list_rules(db: Session) -> list[dict]:
 def _get_rule(db: Session, code: str) -> Rule:
     rule = db.scalar(select(Rule).where(Rule.code == code))
     if rule is None:
-        raise AppError("RULE_NOT_FOUND", "Không tìm thấy luật.", 404)
+        raise AppError("RULE_NOT_FOUND", "Không tìm thấy quy tắc.", 404)
     return rule
 
 

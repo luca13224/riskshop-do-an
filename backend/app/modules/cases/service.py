@@ -64,7 +64,7 @@ def open_from_decision(db: Session, payload: dict) -> None:
             case = db.scalar(select(m.RiskCase).where(m.RiskCase.open_cluster_key == key))
         else:
             db.add(m.CaseAction(case_id=case.id, staff_id=None, action="open", from_status=None,
-                                to_status=m.OPEN, note="Hệ thống tự mở case từ quyết định rủi ro"))
+                                to_status=m.OPEN, note="Hệ thống tự mở hồ sơ từ quyết định rủi ro"))
     db.execute(
         mysql_insert(m.CaseDecision).values(case_id=case.id, decision_id=decision.id, added_at=utcnow())
         .prefix_with("IGNORE")  # việc chạy lại (retry) không tạo bản ghi trùng
@@ -127,7 +127,7 @@ def _get(db: Session, code: str, lock: bool = False) -> m.RiskCase:
     query = select(m.RiskCase).where(m.RiskCase.case_code == code)
     case = db.scalar(query.with_for_update() if lock else query)
     if case is None:
-        raise AppError("CASE_NOT_FOUND", "Không tìm thấy case.", 404)
+        raise AppError("CASE_NOT_FOUND", "Không tìm thấy hồ sơ.", 404)
     return case
 
 
@@ -164,7 +164,7 @@ def get_case(db: Session, code: str) -> CaseDetailOut:
 def claim(db: Session, staff: User, code: str) -> CaseDetailOut:
     case = _get(db, code, lock=True)
     if case.status != m.OPEN:
-        raise AppError("INVALID_TRANSITION", "Case này không ở trạng thái chờ nhận.", 409)
+        raise AppError("INVALID_TRANSITION", "Hồ sơ này không ở trạng thái chờ nhận.", 409)
     case.status, case.assigned_to = m.IN_REVIEW, staff.id
     db.add(m.CaseAction(case_id=case.id, staff_id=staff.id, action="claim", from_status=m.OPEN,
                         to_status=m.IN_REVIEW, note=""))
@@ -177,9 +177,9 @@ def claim(db: Session, staff: User, code: str) -> CaseDetailOut:
 def resolve(db: Session, staff: User, code: str, outcome: str, note: str) -> CaseDetailOut:
     case = _get(db, code, lock=True)
     if case.status != m.IN_REVIEW:
-        raise AppError("INVALID_TRANSITION", "Cần nhận xử lý case trước khi kết luận.", 409)
+        raise AppError("INVALID_TRANSITION", "Cần nhận xử lý hồ sơ trước khi kết luận.", 409)
     if case.assigned_to != staff.id:
-        raise AppError("NOT_ASSIGNEE", "Case đang do người khác xử lý.", 403)
+        raise AppError("NOT_ASSIGNEE", "Hồ sơ đang do người khác xử lý.", 403)
     before = {"status": case.status}
     case.status, case.outcome_reason, case.closed_at = outcome, note, utcnow()
     case.open_cluster_key = None  # đóng case: cụm này có thể mở case mới nếu tái phạm
@@ -188,7 +188,7 @@ def resolve(db: Session, staff: User, code: str, outcome: str, note: str) -> Cas
         # Case COD: kết luận của nhân viên quyết định số phận đơn đang chờ xác minh
         order_status = order_service.resolve_review(
             db, case.order_id, approve=(outcome == m.CLEARED), actor_id=staff.id,
-            note=f"Kết luận case {case.case_code}",
+            note=f"Kết luận hồ sơ {case.case_code}",
         )
     db.add(m.CaseAction(case_id=case.id, staff_id=staff.id, action="resolve", from_status=m.IN_REVIEW,
                         to_status=outcome, note=note))

@@ -46,7 +46,7 @@ export function RestrictionPanel({ userId }: { userId: number }) {
         )}
         {canManage ? (
           <form className="grid gap-2" onSubmit={(e) => e.preventDefault()}>
-            <Label htmlFor="restriction-reason">Lý do (ghi vào audit log)</Label>
+            <Label htmlFor="restriction-reason">Lý do (ghi vào nhật ký hoạt động)</Label>
             <Input
               id="restriction-reason"
               value={reason}
@@ -84,7 +84,7 @@ export function RestrictionPanel({ userId }: { userId: number }) {
             )}
           </form>
         ) : (
-          r && <p className="text-muted-foreground">Chỉ Risk Manager hoặc Admin được khóa hoặc gỡ khóa.</p>
+          r && <p className="text-muted-foreground">Chỉ Quản lý rủi ro hoặc Quản trị viên được khóa hoặc gỡ khóa.</p>
         )}
       </CardContent>
     </Card>

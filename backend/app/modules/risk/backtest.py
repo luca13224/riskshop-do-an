@@ -128,7 +128,7 @@ def backtest(db: Session, code: str, params: dict, enabled: bool, days: int) -> 
         "stricter": _summary(db, stricter),
         "looser": _summary(db, looser),
         "limits": [
-            "Chỉ phát lại những lần chấm điểm đã xảy ra; không biết kẻ gian sẽ đổi hành vi khi luật đổi.",
+            "Chỉ phát lại những lần chấm điểm đã xảy ra; không biết kẻ gian sẽ đổi hành vi khi quy tắc đổi.",
             "Không phát lại việc khóa tài khoản; lượt đã có khóa được coi như không đổi.",
         ],
     }

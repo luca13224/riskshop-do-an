@@ -253,7 +253,7 @@ function WalletList({ disabled, onPick }: { disabled: boolean; onPick: (code: st
   const wallet = useWallet(user?.role === "customer")
   if (!wallet.data || wallet.data.length === 0) return null
   return (
-    <ul className="grid gap-2" aria-label="Túi voucher của bạn">
+    <ul className="grid gap-2" aria-label="Túi mã giảm giá của bạn">
       {wallet.data.map((v) => {
         const usable = v.status === "usable"
         return (
