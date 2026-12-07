@@ -43,3 +43,10 @@ desktop.ini
 
 # Bản báo cáo nộp trường có thông tin cá nhân: chỉ giữ trên máy
 docs/bao-cao/
+.claude/skills/ppt-master/
+
+# Slide bảo vệ, lời thuyết trình: có họ tên, lớp nên chỉ giữ trên máy
+output/
+
+# Lưu trữ bản cũ, bản sao lưu trước khi dọn: chỉ giữ trên máy
+_archive/
