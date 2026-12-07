@@ -43,9 +43,9 @@ ACCOUNTS_FILE = BACKEND_DIR / ".env.accounts"
 # Tài khoản demo đặt tên theo số cho dễ nhớ khi trình chiếu; mật khẩu chung lấy từ cấu hình demo_password
 # (chỉ có tác dụng khi DEMO_MODE=true, vì reset từ chối chạy ở chế độ khác).
 STAFF = [
-    ("admin1@test.com", "Admin Demo", ADMIN),
-    ("admin2@test.com", "Risk Manager Demo", RISK_MANAGER),
-    ("admin3@test.com", "Analyst Demo", ANALYST),
+    ("admin1@test.com", "Nguyễn Văn An", ADMIN),
+    ("admin2@test.com", "Trần Thị Bích", RISK_MANAGER),
+    ("admin3@test.com", "Lê Minh Châu", ANALYST),
 ]
 MINH, KHANG, LAN = "user1@test.com", "user2@test.com", "user3@test.com"  # khách mới / bùng COD / khách uy tín
 
@@ -66,18 +66,32 @@ def make_user(db: Session, email: str, name: str, role: str, password: str, age:
     return user
 
 
-def add_history(db: Session, user: User, product: Product, outcomes: list[str]) -> None:
-    """Tạo lịch sử đơn COD đã kết thúc trong quá khứ (dữ liệu seed, ghi rõ là mô phỏng)."""
-    line = f"{secrets.randbelow(300) + 1} Đường Demo {user.id}"
+STREETS = ["Nguyễn Chí Thanh", "Láng Hạ", "Trần Duy Hưng", "Kim Mã", "Xuân Thủy", "Giải Phóng", "Tây Sơn"]
+
+
+def add_history(db: Session, user: User, product: Product, outcomes: list[str], demo_look: bool = False) -> None:
+    """Tạo lịch sử đơn COD đã kết thúc trong quá khứ (dữ liệu seed).
+
+    demo_look=False (thực nghiệm): mã đơn RSSEED… để bộ đo loại ra (runner.py), địa chỉ và ghi chú đánh dấu seed.
+    demo_look=True (dữ liệu demo): mã đơn, địa chỉ, ghi chú giống dữ liệu vận hành bình thường.
+    """
+    if demo_look:
+        line = f"{secrets.randbelow(300) + 1} {STREETS[user.id % len(STREETS)]}"
+        ward, district, note = "Láng Thượng", "Đống Đa", "Đơn vị vận chuyển cập nhật"
+    else:
+        line = f"{secrets.randbelow(300) + 1} Đường Demo {user.id}"
+        ward, district, note = "Phường Demo", "Quận Demo", "Dữ liệu seed"
     norm = hashlib.sha256(f"seed-address-{user.id}".encode()).hexdigest()
     addr = Address(user_id=user.id, recipient_name=user.full_name, phone=user.phone or "0900000000", line=line,
-                   ward="Phường Demo", district="Quận Demo", province="Hà Nội", norm_hash=norm,
+                   ward=ward, district=district, province="Hà Nội", norm_hash=norm,
                    created_at=user.created_at)
     db.add(addr)
     db.flush()
     for i, outcome in enumerate(outcomes):
         placed = user.created_at + timedelta(days=3 + i * 2)
-        order = Order(order_code=f"RSSEED{user.id:02d}{i:03d}", user_id=user.id, address_id=addr.id, status=outcome,
+        code = (f"RS{placed:%y%m%d}{secrets.token_hex(3).upper()}" if demo_look
+                else f"RSSEED{user.id:02d}{i:03d}")
+        order = Order(order_code=code, user_id=user.id, address_id=addr.id, status=outcome,
                       payment_method=COD, payment_status="PAID" if outcome == DELIVERED else "UNPAID",
                       subtotal=product.price, discount=0, total=product.price,
                       idempotency_key=uuid.uuid4().hex, created_at=placed, updated_at=placed + timedelta(days=2))
@@ -85,9 +99,9 @@ def add_history(db: Session, user: User, product: Product, outcomes: list[str]) 
         db.flush()
         db.add(OrderItem(order_id=order.id, product_id=product.id, product_name=product.name,
                          category=product.category, unit_price=product.price, quantity=1))
-        db.add(ShipmentEvent(order_id=order.id, status="SHIPPING", note="Dữ liệu seed",
+        db.add(ShipmentEvent(order_id=order.id, status="SHIPPING", note=note,
                              occurred_at=placed + timedelta(days=1)))
-        db.add(ShipmentEvent(order_id=order.id, status=outcome, note="Dữ liệu seed",
+        db.add(ShipmentEvent(order_id=order.id, status=outcome, note=note,
                              occurred_at=placed + timedelta(days=2)))
 
 
@@ -114,10 +128,10 @@ def reset(db: Session) -> dict[str, str]:
     promotion.grant(db, minh, promotion_seed.WELCOME_CODE)  # như khi đăng ký qua API: có sẵn NGUOIMOI trong túi
     khang = make_user(db, KHANG, "Phạm Khang", CUSTOMER, password_for(KHANG),
                   timedelta(days=90), phone="0902222222")
-    add_history(db, khang, cheap, [DELIVERED] + [DELIVERY_FAILED] * 4)
+    add_history(db, khang, cheap, [DELIVERED] + [DELIVERY_FAILED] * 4, demo_look=True)
     lan = make_user(db, LAN, "Trần Lan", CUSTOMER, password_for(LAN), timedelta(days=365),
                 phone="0903333333")
-    add_history(db, lan, cheap, [DELIVERED] * 30)
+    add_history(db, lan, cheap, [DELIVERED] * 30, demo_look=True)
     db.commit()
     return credentials
 

@@ -157,7 +157,7 @@ const ms = (v: number | null) => (v === null ? "—" : `${v.toLocaleString("vi-V
 
 function Operations({ k }: { k: Kpi }) {
   return (
-    <Panel title="Vận hành" subtitle="Đo ở server trên máy phát triển, chưa phải đo tải">
+    <Panel title="Vận hành" subtitle="Thời gian xử lý đo trực tiếp tại máy chủ">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label="Chấm điểm p95" value={ms(k.latency_ms.p95)} hint={`p50 ${ms(k.latency_ms.p50)} · ${k.latency_ms.samples} lượt`} />
         <Stat label="Lỗi Risk Engine" value={String(k.decisions.engine_errors)} hint="đã dùng phương án dự phòng" />

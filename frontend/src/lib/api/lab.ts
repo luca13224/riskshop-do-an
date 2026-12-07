@@ -5,7 +5,6 @@ import { apiFetch } from "./client"
 export interface LabScenario {
   code: string
   title: string
-  scene: string
   description: string
   expected: string
 }

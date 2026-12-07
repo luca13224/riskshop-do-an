@@ -9,10 +9,11 @@ Khác với bộ mô phỏng thực nghiệm (simulator/__main__.py):
   (mọi bản ghi của một khách dời cùng một khoảng) nên thứ tự sự kiện của khách đó vẫn đúng.
 - Đơn của các ngày cũ được giả lập giao hàng: khách thường giao thành công, kẻ bùng hàng giao thất bại.
 
-Toàn bộ là DỮ LIỆU MÔ PHỎNG (email @sim.test). Chỉ chạy khi DEMO_MODE=true.
+Toàn bộ là DỮ LIỆU MÔ PHỎNG (email @mail.test, họ tên ngẫu nhiên). Chỉ chạy khi DEMO_MODE=true.
 """
 
 import argparse
+import itertools
 import logging
 import random
 import sys
@@ -45,6 +46,21 @@ HOUR_WEIGHTS = {h: w for h, w in zip(range(24), [1, 1, 0, 0, 0, 0, 1, 2, 3, 4, 5
 # Bản ghi dời theo user_id: (bảng, cột thời gian)
 BY_USER = [("orders", "created_at"), ("risk_decisions", "created_at"), ("events", "occurred_at"),
            ("addresses", "created_at")]
+
+
+HO = ["Nguyễn", "Trần", "Lê", "Phạm", "Hoàng", "Vũ", "Đặng", "Bùi", "Đỗ", "Ngô", "Dương", "Lý"]
+DEM = ["Văn", "Thị", "Minh", "Thu", "Quang", "Ngọc", "Đức", "Thanh", "Hải", "Bảo"]
+TEN = ["An", "Bình", "Chi", "Dũng", "Giang", "Hà", "Hiếu", "Hoa", "Hùng", "Khoa", "Lan", "Linh", "Long", "Mai",
+       "Nam", "Nga", "Phong", "Quân", "Sơn", "Tâm", "Thảo", "Trang", "Tuấn", "Vy", "Yến"]
+_PLAIN = str.maketrans("àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ",
+                       "aaaaaaaaaaaaaaaaaeeeeeeeeeeeiiiiiooooooooooooooooouuuuuuuuuuuyyyyyd")
+
+
+def _person(rng: random.Random, n: int) -> tuple[str, str]:
+    """Họ tên và email trông như khách thật, để Console không lộ nhãn persona của dữ liệu demo."""
+    ho, dem, ten = rng.choice(HO), rng.choice(DEM), rng.choice(TEN)
+    slug = f"{ten}.{ho}".lower().translate(_PLAIN)
+    return f"{ho} {dem} {ten}", f"{slug}{n:04d}@mail.test"
 
 
 def _max_id(db: Session, table: str) -> int:
@@ -96,6 +112,7 @@ def run(days: int, seed: int, per_day: float, progress=print, session_factory=Se
     previous = app.dependency_overrides.get(get_db)
     app.dependency_overrides[get_db] = _get_db
     totals = {"accounts": 0, "orders": 0}
+    people = itertools.count(1)
     try:
         actions = Actions(db, skus)
         today_vn = (utcnow() + VN).date()
@@ -109,11 +126,12 @@ def run(days: int, seed: int, per_day: float, progress=print, session_factory=Se
             for a in accounts:  # khóa, thiết bị riêng cho từng ngày để không "dính" sang ngày khác
                 a.key = f"d{d}-{a.key}"
                 a.device = f"d{d}-{a.device}"
+                a.display_name, a.email = _person(rng, next(people))
             old = [a for a in accounts if a.age_days is not None]
             for a in old:
-                u = make_user(db, f"{a.key}@sim.test", a.key, CUSTOMER, PASSWORD, timedelta(days=a.age_days + d))
+                u = make_user(db, a.email, a.display_name, CUSTOMER, PASSWORD, timedelta(days=a.age_days + d))
                 if a.history:
-                    add_history(db, u, skus["SM-002"], a.history)
+                    add_history(db, u, skus["SM-002"], a.history, demo_look=True)
             db.commit()
 
             pending = [list(g.steps) for g in groups]
@@ -128,10 +146,11 @@ def run(days: int, seed: int, per_day: float, progress=print, session_factory=Se
             # Giả lập giao hàng cho đơn của ngày này (trừ đơn đang giữ chờ duyệt)
             bombers = {a.user_id for a in accounts if a.persona in ("cod_bomber", "cod_hoarder")}
             for order in db.scalars(select(Order).where(Order.id > marks["orders"], Order.status == "CONFIRMED")):
-                order_service.update_shipment(db, admin, order.order_code, "SHIPPING", "Mô phỏng")
+                order_service.update_shipment(db, admin, order.order_code, "SHIPPING", "Đơn vị vận chuyển đã nhận hàng")
                 failed = order.user_id in bombers and order.payment_method == "COD"
                 order_service.update_shipment(db, admin, order.order_code,
-                                              "DELIVERY_FAILED" if failed else "DELIVERED", "Mô phỏng")
+                                              "DELIVERY_FAILED" if failed else "DELIVERED",
+                                              "Khách không nhận hàng" if failed else "Giao thành công")
             db.rollback()
 
             # Case của các ngày cũ coi như đã được analyst xử lý (lạm dụng thật -> xác nhận, khách thật -> gỡ);
@@ -145,8 +164,8 @@ def run(days: int, seed: int, per_day: float, progress=print, session_factory=Se
                     abuse = case.primary_user_id in abusers
                     cases_service.resolve(db, analyst, case.case_code,
                                           "CONFIRMED_ABUSE" if abuse else "CLEARED",
-                                          "Mô phỏng: " + ("xác nhận lạm dụng sau khi đối chiếu tài khoản liên kết"
-                                                          if abuse else "khách hợp lệ, đã xác minh"))
+                                          "Đã đối chiếu các tài khoản liên kết, xác nhận lạm dụng ưu đãi"
+                                          if abuse else "Đã gọi xác minh, khách hợp lệ")
                     resolved.append(case.id)
             db.rollback()
 

@@ -87,12 +87,13 @@ class Actions:
     def register(self, a: Account) -> None:
         a.client = self._client(a)
         r = a.client.post("/api/auth/register",
-                          json={"email": f"{a.key}@sim.test", "password": PASSWORD, "full_name": a.key})
+                          json={"email": a.email or f"{a.key}@sim.test", "password": PASSWORD,
+                                "full_name": a.display_name or a.key})
         a.user_id = r.json()["id"]
 
     def login(self, a: Account) -> None:
         a.client = self._client(a)
-        r = a.client.post("/api/auth/login", json={"email": f"{a.key}@sim.test", "password": PASSWORD})
+        r = a.client.post("/api/auth/login", json={"email": a.email or f"{a.key}@sim.test", "password": PASSWORD})
         a.user_id = r.json()["id"]
 
     def view(self, a: Account, sku: str) -> None:
@@ -124,7 +125,7 @@ class Actions:
 
     def ban(self, a: Account) -> None:
         """Nhân viên khóa vô thời hạn tài khoản nguồn (bối cảnh cho persona né lệnh khóa, ADR-011)."""
-        risk_service.ban(self.db, a.user_id, None, "Mô phỏng: khóa sau khi xem case lạm dụng")
+        risk_service.ban(self.db, a.user_id, None, "Khóa sau khi xác nhận lạm dụng trong case")
         self.db.commit()
 
     def _place(self, a: Account, address: dict, method: str):

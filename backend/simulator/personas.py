@@ -151,6 +151,10 @@ class Account:
     history: list[str] = field(default_factory=list)
     user_id: int | None = None
     client: object | None = None
+    # Chỉ dùng cho dữ liệu demo (simulator.history): email và họ tên hiển thị không lộ nhãn persona.
+    # Thực nghiệm để trống, giữ nguyên email {key}@sim.test như cũ.
+    email: str | None = None
+    display_name: str | None = None
 
 
 @dataclass

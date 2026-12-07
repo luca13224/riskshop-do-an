@@ -327,7 +327,7 @@ def list_orders_for_staff(
         select(m.Order, User.email, User.full_name)
         .join(User, User.id == m.Order.user_id)
         .where(*conditions)
-        .order_by(m.Order.id.desc())
+        .order_by(m.Order.created_at.desc(), m.Order.id.desc())
         .offset((page - 1) * page_size)
         .limit(page_size)
     ).all()

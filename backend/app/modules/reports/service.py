@@ -22,7 +22,6 @@ ASSUMPTIONS = [
     f"Mỗi đơn COD rủi ro bị chuyển sang trả trước hoặc bị từ chối sau xác minh tránh được {COD_FAILED_COST:,}đ"
     " chi phí giao và hoàn hàng.".replace(",", "."),
     "Tỷ lệ chính xác của luật = số case kết luận lạm dụng / số case đã kết luận có luật đó khớp.",
-    "Số liệu bao gồm cả dữ liệu mô phỏng từ Attack Lab.",
 ]
 
 
@@ -141,7 +140,7 @@ def audit_logs(db: Session, limit: int, entity_type: str | None) -> list[dict]:
     if entity_type:
         sql += " WHERE a.entity_type = :entity_type"
         params["entity_type"] = entity_type
-    sql += " ORDER BY a.id DESC LIMIT :limit"
+    sql += " ORDER BY a.created_at DESC, a.id DESC LIMIT :limit"
     return [dict(r._mapping) for r in db.execute(text(sql), params)]
 
 

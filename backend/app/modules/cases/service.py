@@ -119,7 +119,7 @@ def list_cases(db: Session, status: str | None, limit: int = 100) -> list[CaseSu
         query = query.where(m.RiskCase.status.in_([m.OPEN, m.IN_REVIEW]))
     elif status == "CLOSED":
         query = query.where(m.RiskCase.status.in_(m.CLOSED_STATUSES))
-    cases = db.scalars(query.order_by(m.RiskCase.id.desc()).limit(limit)).all()
+    cases = db.scalars(query.order_by(m.RiskCase.opened_at.desc(), m.RiskCase.id.desc()).limit(limit)).all()
     return _summaries(db, list(cases))
 
 

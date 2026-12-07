@@ -137,7 +137,7 @@ export function LiveMonitorPage() {
                       <DecisionBadge decision={d.decision} />
                     </td>
                     <td className="px-3 py-2 text-right text-xs text-muted-foreground tabular-nums">
-                      {d.latency_ms.toFixed(1)} ms
+                      {d.latency_ms.toLocaleString("vi-VN", { maximumFractionDigits: 1 })} ms
                     </td>
                     <td className="px-2">
                       <ChevronDown

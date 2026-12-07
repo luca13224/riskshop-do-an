@@ -241,9 +241,9 @@ function ShieldVisual() {
         <ShieldCheck className="size-9 text-cyan-200" />
       </span>
       {[
-        { label: "Đơn #A12", cls: "left-[6%] top-[14%]" },
-        { label: "Đơn #B07", cls: "right-[4%] top-[30%]" },
-        { label: "Đơn #C33", cls: "left-[14%] bottom-[8%]" },
+        { label: "Đã kiểm tra", cls: "left-[6%] top-[14%]" },
+        { label: "Ưu đãi hợp lệ", cls: "right-[4%] top-[30%]" },
+        { label: "Giao an toàn", cls: "left-[14%] bottom-[8%]" },
       ].map((o, i) => (
         <span
           key={o.label}

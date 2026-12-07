@@ -634,7 +634,9 @@ def list_recent(db: Session, limit: int = 50, after_id: int | None = None) -> li
     query = select(RiskDecision, User.email, User.full_name).join(User, User.id == RiskDecision.user_id)
     if after_id:
         query = query.where(RiskDecision.id > after_id)
-    return _serialize(db, db.execute(query.order_by(RiskDecision.id.desc()).limit(limit)).all())
+    # Sắp theo thời điểm chấm điểm (dữ liệu lịch sử được dời giờ nên id không còn theo thứ tự thời gian)
+    return _serialize(db, db.execute(query.order_by(RiskDecision.created_at.desc(), RiskDecision.id.desc())
+                                     .limit(limit)).all())
 
 
 def decisions_by_ids(db: Session, ids: list[int]) -> list[dict]:

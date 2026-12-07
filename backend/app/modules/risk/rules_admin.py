@@ -49,7 +49,7 @@ def list_rules(db: Session) -> list[dict]:
     rows = db.execute(
         select(Rule, RuleVersion).join(RuleVersion, RuleVersion.id == Rule.active_version_id).order_by(Rule.id)
     ).all()
-    return [
+    out = [
         {
             "code": r.code,
             "name": r.name,
@@ -61,6 +61,7 @@ def list_rules(db: Session) -> list[dict]:
         }
         for r, v in rows
     ]
+    return sorted(out, key=lambda r: r["name"])  # tên bắt đầu bằng số hiệu R01–R18
 
 
 def _get_rule(db: Session, code: str) -> Rule:

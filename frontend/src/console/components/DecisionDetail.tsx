@@ -105,7 +105,10 @@ export function DecisionDetail({ decision: d }: { decision: RiskDecision }) {
             ? actions.map(([a]) => ACTION_LABELS[a] ?? a).join(", ")
             : "không"}
         </span>
-        <span className="font-mono">ID: {d.public_id}</span>
+        <span title={d.public_id}>
+          Mã quyết định:{" "}
+          <span className="font-mono">{d.public_id.slice(0, 8).toUpperCase()}</span>
+        </span>
       </div>
       {d.hits.length === 0 ? (
         <p className="text-sm text-muted-foreground">Không luật nào khớp.</p>

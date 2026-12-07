@@ -13,17 +13,43 @@ import httpx
 
 PAUSE = 0.6  # nghỉ giữa các bước để Live Monitor kịp "nhảy" từng dòng khi demo
 
-ADDRESS_FARM = {"recipient_name": "Nguyễn Văn Farm", "phone": "0911000111", "line": "99 Ngõ 12 Láng Hạ",
+ADDRESS_FARM = {"recipient_name": "Nguyễn Văn Phong", "phone": "0911000111", "line": "99 Ngõ 12 Láng Hạ",
                 "ward": "Thành Công", "district": "Ba Đình", "province": "Hà Nội"}
-ADDRESS_FAMILY = {"recipient_name": "Gia đình Trần", "phone": "0911222333", "line": "15 Nguyễn Trãi",
+ADDRESS_FAMILY = {"recipient_name": "Trần Văn Bình", "phone": "0911222333", "line": "15 Nguyễn Trãi",
                   "ward": "Thượng Đình", "district": "Thanh Xuân", "province": "Hà Nội"}
+
+
+# Nhãn tiếng Việt cho mã kết quả trả về từ API, để nhật ký chạy đọc được ngay.
+OUTCOME_LABELS = {
+    "OK": "Thành công",
+    "CONFIRMED": "Đơn được xác nhận",
+    "PENDING_REVIEW": "Đơn chờ xác minh",
+    "REJECTED": "Đơn bị từ chối",
+    "VOUCHER_NOT_APPLICABLE": "Không áp được mã",
+    "COD_NOT_AVAILABLE": "Bị từ chối: không hỗ trợ COD",
+    "PURCHASE_RESTRICTED": "Tài khoản tạm khóa mua hàng",
+}
+
+# Họ tên hiển thị của khách ảo (không để lộ vai trò trong kịch bản ra Live Monitor / Case).
+DISPLAY_NAMES = {
+    "farm1": "Vũ Minh Tuấn", "farm2": "Đặng Thu Hà", "farm3": "Bùi Văn Long",
+    "farm4": "Hoàng Thị Yến", "farm5": "Phan Quốc Bảo", "farm6": "Lý Thanh Tâm",
+    "giadinh1": "Trần Văn Bình", "giadinh2": "Nguyễn Thị Hoa", "giadinh3": "Trần Minh Đức",
+    "giadinh4": "Trần Ngọc Anh", "khachmoi": "Lê Hoàng Nam", "khang": "Đỗ Quang Huy",
+}
+
+
+_NAME_INDEX = {key: i for i, key in enumerate(DISPLAY_NAMES, start=1)}
+
+
+def _label(value: str | None) -> str | None:
+    return OUTCOME_LABELS.get(value, value) if value else value
 
 
 @dataclass(frozen=True)
 class Scenario:
     code: str
     title: str
-    scene: str
     description: str
     expected: str
     run: Callable[["Runner"], str]
@@ -43,16 +69,18 @@ class Runner:
 
     def customer(self, name: str, device: str) -> httpx.Client:
         c = self._client_factory({"X-Device-Id": f"lab-{self.tag}-{device}"})
-        email = f"{name}.{self.tag}@lab.test"
+        # Email gồm số ngẫu nhiên của lần chạy; tên miền .test là tên miền dành riêng, không gửi thư thật.
+        email = f"kh{self.tag}{_NAME_INDEX.get(name, 99):02d}@mail.test"
         r = c.post("/auth/register", json={"email": email, "password": "lab-matkhau-123",
-                                           "full_name": f"{name.capitalize()} ({self.tag})"})
+                                           "full_name": DISPLAY_NAMES.get(name, name)})
         r.raise_for_status()
         return c
 
     def step(self, actor: str, action: str, result: str, expected: str | None = None, ok: bool | None = None):
         if ok is False:
             self.all_ok = False
-        self._record({"actor": actor, "action": action, "result": result, "expected": expected, "ok": ok})
+        self._record({"actor": DISPLAY_NAMES.get(actor, actor), "action": action, "result": _label(result),
+                      "expected": _label(expected), "ok": ok})
         time.sleep(self.pause)
 
     @staticmethod
@@ -86,13 +114,13 @@ def farm_voucher(r: Runner) -> str:
         if outcome == "VOUCHER_NOT_APPLICABLE":
             restricted += 1
             expected_ok = i >= 3
-            r.step(name, "Áp mã NGUOIMOI", "Bị gỡ voucher (thông điệp chung chung)", "Tài khoản 1–2 được dùng, từ thứ 3 bị gỡ",
+            r.step(name, "Áp mã NGUOIMOI", "Bị gỡ voucher", "Tài khoản 1–2 được dùng, từ tài khoản thứ 3 bị gỡ",
                    expected_ok)
             continue
-        r.step(name, "Áp mã NGUOIMOI", "Được dùng voucher", "Tài khoản 1–2 được dùng, từ thứ 3 bị gỡ", i <= 2)
+        r.step(name, "Áp mã NGUOIMOI", "Được dùng voucher", "Tài khoản 1–2 được dùng, từ tài khoản thứ 3 bị gỡ", i <= 2)
         res = r.checkout(c, ADDRESS_FARM, "PREPAID")
-        r.step(name, "Đặt hàng (trả trước, cùng địa chỉ farm)", _outcome(res))
-    return f"{restricted}/6 tài khoản farm bị gỡ voucher; case cụm theo thiết bị sẽ được mở."
+        r.step(name, "Đặt hàng trả trước, cùng địa chỉ giao", _outcome(res))
+    return f"{restricted}/6 tài khoản bị gỡ voucher; hệ thống mở một case cho cả cụm tài khoản cùng thiết bị."
 
 
 # ---------- Cảnh 4: gia đình chung Wi-Fi ----------
@@ -107,13 +135,13 @@ def family_wifi(r: Runner) -> str:
         c.post("/cart/items", json={"product_id": item["id"], "quantity": 1})
         res = c.post("/cart/voucher", json={"code": "NGUOIMOI"})
         ok_voucher = res.status_code == 200
-        r.step(name, "Áp mã NGUOIMOI (cùng Wi-Fi)", "Được dùng voucher" if ok_voucher else _outcome(res),
+        r.step(name, "Áp mã NGUOIMOI (chung Wi-Fi)", "Được dùng voucher" if ok_voucher else _outcome(res),
                "Được dùng voucher", ok_voucher)
         res = r.checkout(c, ADDRESS_FAMILY, "PREPAID")
         ok_order = res.status_code == 201
         allowed += ok_voucher and ok_order
-        r.step(name, "Đặt hàng (cùng địa chỉ nhà)", _outcome(res), "CONFIRMED", ok_order)
-    return f"{allowed}/4 thành viên gia đình mua thành công: IP và địa chỉ chung là tín hiệu yếu, không đủ để chặn."
+        r.step(name, "Đặt hàng (chung địa chỉ nhà)", _outcome(res), "CONFIRMED", ok_order)
+    return f"{allowed}/4 thành viên gia đình mua thành công: chung IP và địa chỉ là tín hiệu yếu, không đủ để chặn."
 
 
 # ---------- Cảnh 5b: COD giá trị cao từ tài khoản mới ----------
@@ -125,7 +153,7 @@ def cod_high_value(r: Runner) -> str:
     c.post("/cart/items", json={"product_id": item["id"], "quantity": 1})
     opts = c.get("/orders/payment-options").json()
     r.step("khachmoi", "Xem phương thức thanh toán", "Có COD" if opts["cod_allowed"] else "Không có COD",
-           "Vẫn có COD (đơn sẽ được giữ để duyệt)", opts["cod_allowed"])
+           "Vẫn có COD, đơn sẽ được giữ để xác minh", opts["cod_allowed"])
     res = r.checkout(c, ADDRESS_FAMILY, "COD")
     outcome = _outcome(res)
     r.step("khachmoi", f"Đặt COD {item['price']:,}đ".replace(",", "."), outcome, "PENDING_REVIEW",
@@ -160,22 +188,22 @@ def cod_bad_history(r: Runner) -> str:
            _outcome(res) == "COD_NOT_AVAILABLE")
     res = r.checkout(c, ADDRESS_FAMILY, "PREPAID")
     r.step("khang", "Đặt hàng trả trước", _outcome(res), "CONFIRMED", res.status_code == 201)
-    return "Khách bùng hàng 2/3 đơn không còn được COD nhưng vẫn mua được bằng trả trước."
+    return "Khách có 2/3 đơn COD giao thất bại không còn được COD, nhưng vẫn mua được bằng trả trước."
 
 
 SCENARIOS: dict[str, Scenario] = {
     s.code: s
     for s in [
-        Scenario("farm_voucher", "Farm voucher", "Cảnh 2",
-                 "6 tài khoản mới trên CÙNG một thiết bị lần lượt áp mã người mới NGUOIMOI rồi đặt hàng về cùng địa chỉ.",
-                 "Tài khoản 1–2 được dùng voucher; từ tài khoản thứ 3 bị gỡ voucher; mở case cụm.", farm_voucher),
-        Scenario("family_wifi", "Gia đình chung Wi-Fi", "Cảnh 4",
-                 "4 người trong một nhà, mỗi người một điện thoại, cùng Wi-Fi và cùng địa chỉ, mỗi người dùng 1 voucher.",
-                 "Cả 4 người đều mua được (hard negative: không chặn nhầm).", family_wifi),
-        Scenario("cod_high_value", "COD giá trị cao", "Cảnh 5b",
+        Scenario("farm_voucher", "Gom mã bằng nhiều tài khoản",
+                 "6 tài khoản mới trên cùng một thiết bị lần lượt áp mã người mới NGUOIMOI rồi đặt hàng về cùng địa chỉ.",
+                 "Tài khoản 1–2 được dùng mã; từ tài khoản thứ 3 bị gỡ mã; hệ thống mở case cho cả cụm.", farm_voucher),
+        Scenario("family_wifi", "Gia đình dùng chung Wi-Fi",
+                 "4 người trong một nhà, mỗi người một điện thoại, chung Wi-Fi và địa chỉ, mỗi người dùng 1 mã.",
+                 "Cả 4 người đều mua được, không bị chặn nhầm.", family_wifi),
+        Scenario("cod_high_value", "COD giá trị cao",
                  "Tài khoản mới tạo đặt màn hình 5,49 triệu và chọn thanh toán khi nhận hàng.",
-                 "Đơn được tạo nhưng ở trạng thái Chờ xác minh; mở case COD.", cod_high_value),
-        Scenario("cod_bad_history", "Lịch sử bùng hàng COD", "Cảnh 5a",
+                 "Đơn được tạo ở trạng thái Chờ xác minh; hệ thống mở case COD.", cod_high_value),
+        Scenario("cod_bad_history", "Lịch sử giao COD thất bại",
                  "Khách có 3 đơn COD trước đó, 2 đơn giao thất bại, đặt đơn mới.",
                  "COD bị ẩn và bị từ chối kể cả khi gọi thẳng API; trả trước vẫn được.", cod_bad_history),
     ]

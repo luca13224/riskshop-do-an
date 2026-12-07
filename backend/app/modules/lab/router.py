@@ -17,7 +17,6 @@ admin = require_roles(ADMIN)
 class ScenarioOut(BaseModel):
     code: str
     title: str
-    scene: str
     description: str
     expected: str
 
@@ -43,7 +42,7 @@ class RunOut(BaseModel):
 @router.get("/scenarios", response_model=list[ScenarioOut])
 def scenarios(_: User = Depends(admin)):
     service.require_demo_mode()
-    return [ScenarioOut(code=s.code, title=s.title, scene=s.scene, description=s.description, expected=s.expected)
+    return [ScenarioOut(code=s.code, title=s.title, description=s.description, expected=s.expected)
             for s in SCENARIOS.values()]
 
 

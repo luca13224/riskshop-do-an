@@ -39,7 +39,7 @@ export function AttackLabPage() {
   if (scenarios.error instanceof ApiError && scenarios.error.status === 404) {
     return (
       <p className="text-muted-foreground">
-        Attack Lab đang tắt (chỉ bật ở môi trường demo, DEMO_MODE=true).
+        Attack Lab chỉ có trong môi trường thử nghiệm.
       </p>
     )
   }
@@ -66,9 +66,8 @@ export function AttackLabPage() {
       </div>
 
       <p className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
-        Chế độ demo: tính năng này tạo tài khoản giả hàng loạt nên chỉ tồn tại
-        khi bật cấu hình demo, và chỉ Admin dùng được. Mọi lần chạy đều được ghi
-        audit log.
+        Môi trường thử nghiệm: mỗi lần chạy tạo một nhóm tài khoản khách ảo.
+        Chỉ Admin dùng được, mọi lần chạy đều ghi vào Audit Log.
       </p>
 
       {scenarios.isPending ? (
@@ -78,15 +77,12 @@ export function AttackLabPage() {
           {scenarios.data?.map((s) => (
             <Card key={s.code}>
               <CardHeader>
-                <p className="text-xs font-medium text-muted-foreground">
-                  {s.scene}
-                </p>
                 <CardTitle>{s.title}</CardTitle>
               </CardHeader>
               <CardContent className="grid gap-3 text-sm">
                 <p>{s.description}</p>
                 <p className="text-muted-foreground">
-                  <span className="font-medium text-foreground">Kỳ vọng: </span>
+                  <span className="font-medium text-foreground">Kết quả mong đợi: </span>
                   {s.expected}
                 </p>
                 <Button
@@ -176,7 +172,7 @@ function RunCard({ run, title }: { run: LabRun; title: string }) {
               {s.ok === false && s.expected && (
                 <span className="text-muted-foreground">
                   {" "}
-                  (kỳ vọng: {s.expected})
+                  (mong đợi: {s.expected})
                 </span>
               )}
             </span>
