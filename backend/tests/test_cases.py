@@ -13,9 +13,11 @@ from app.modules.auth import service as auth_service
 from app.modules.auth.models import ANALYST
 from app.modules.cases.models import RiskCase
 from app.modules.catalog.models import Product
-from app.modules.order.models import COD
+from app.modules.auth.models import RISK_MANAGER
+from app.modules.order.models import COD, PREPAID
 from tests.test_risk_scenarios import browse, checkout, customer, shop  # noqa: F401 (fixture shop)
-from tests.test_restrictions import bad_cod_customer
+from tests.test_privacy import staff as privacy_staff
+from tests.test_restrictions import MESSAGE, bad_cod_customer
 from worker.main import register_handlers
 
 register_handlers()
@@ -83,6 +85,34 @@ def test_case_list_marks_accounts_locked_from_buying(shop, db):
     staff = staff_client(db, "an@riskshop.test")
     (summary,) = staff.get("/api/console/cases").json()
     assert summary["account_locked"] is True
+
+
+def test_appeal_against_lock_points_to_original_decision_and_is_noted_on_case(shop, db):
+    """Lần chặn VÌ đang bị khóa (điểm 0) không được làm mục khiếu nại; khiếu nại trỏ về quyết định gây khóa
+    (có quy tắc khớp). Kết luận khiếu nại ghi vào lịch sử hồ sơ, hồ sơ vẫn mở chờ chuyên viên."""
+    c = bad_cod_customer(db, "khieunai@example.com")
+    for _ in range(4):
+        checkout(c, COD)
+    checkout(c, PREPAID)  # bị chặn vì đang bị khóa: quyết định không chấm điểm
+    run_jobs(db)
+    items = c.get("/api/appeals/eligible").json()
+    locks = [i for i in items if i["label"].startswith("Tài khoản")]
+    assert len(locks) == 1
+    code = c.post("/api/appeals", json={"decision_id": locks[0]["decision_id"], "policy": locks[0]["policy"],
+                                        "message": MESSAGE}).json()["appeal_code"]
+    manager = privacy_staff(db, "manager@riskshop.test", RISK_MANAGER)
+    detail = manager.get(f"/api/console/appeals/{code}").json()
+    assert detail["decision"]["hits"]  # thấy quy tắc gốc, không phải "không quy tắc nào khớp"
+    resolve = {"outcome": "ACCEPTED", "response": "Đã xem lại, mở khóa tài khoản cho bạn."}
+    assert manager.post(f"/api/console/appeals/{code}/resolve", json=resolve).status_code == 200
+    assert not [i for i in c.get("/api/appeals/eligible").json() if i["policy"] == "cod"]  # hết nút khiếu nại
+
+    case = db.scalar(select(RiskCase))
+    analyst = staff_client(db, "an@riskshop.test")
+    case_detail = analyst.get(f"/api/console/cases/{case.case_code}").json()
+    assert case_detail["status"] == "OPEN"
+    (note,) = [a for a in case_detail["actions"] if a["action"] == "appeal"]
+    assert code in note["note"] and "được chấp nhận" in note["note"]
 
 
 def test_review_order_opens_cod_case(shop, db):

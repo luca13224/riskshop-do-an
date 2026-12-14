@@ -31,6 +31,7 @@ const ACTION_TEXT: Record<string, string> = {
   open: "Hệ thống mở hồ sơ",
   claim: "Nhận xử lý",
   resolve: "Kết luận",
+  appeal: "Kết luận khiếu nại",
 }
 
 export function CaseDetailPage() {

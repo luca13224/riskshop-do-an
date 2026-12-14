@@ -71,6 +71,15 @@ def open_from_decision(db: Session, payload: dict) -> None:
     )
 
 
+def note_appeal(db: Session, decision_id: int, staff_id: int, note: str) -> None:
+    """Ghi kết quả khiếu nại vào lịch sử mọi hồ sơ chứa quyết định bị khiếu nại. Không đổi trạng thái hồ sơ:
+    gỡ khóa cho khách chưa có nghĩa là kết luận khách không vi phạm, việc đó vẫn do chuyên viên rủi ro."""
+    for case in db.scalars(select(m.RiskCase).join(m.CaseDecision, m.CaseDecision.case_id == m.RiskCase.id)
+                           .where(m.CaseDecision.decision_id == decision_id)):
+        db.add(m.CaseAction(case_id=case.id, staff_id=staff_id, action="appeal", from_status=case.status,
+                            to_status=case.status, note=note[:1000]))
+
+
 # ---------- Đọc ----------
 
 def _cluster_label(key: str) -> str:

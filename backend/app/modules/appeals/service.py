@@ -17,9 +17,10 @@ from app.modules.appeals import models as m
 from app.modules.appeals.schemas import AppealOut, EligibleOut, StaffAppealDetailOut, StaffAppealOut
 from app.modules.audit import service as audit
 from app.modules.auth.models import User
+from app.modules.cases import service as cases
 from app.modules.order import service as order_service
 from app.modules.risk import service as risk
-from app.modules.risk.models import RiskDecision
+from app.modules.risk.models import AccountRestriction, RiskDecision
 
 APPEAL_WINDOW_DAYS = 30  # chỉ khiếu nại được các quyết định trong 30 ngày gần nhất
 EXEMPT_DAYS = 30  # chấp nhận khiếu nại -> miễn trừ chính sách đó 30 ngày
@@ -60,6 +61,19 @@ def _new_code() -> str:
 
 # ---------- Phía khách hàng ----------
 
+def _root(db: Session, d: RiskDecision) -> RiskDecision:
+    """Lần bị chặn VÌ đang bị khóa (không chấm điểm) -> trả về quyết định đã gây ra lệnh khóa đó, để khách
+    khiếu nại đúng lý do gốc (quy tắc nào khớp) chứ không phải một lần chặn "điểm 0". Khóa thủ công không có
+    quyết định gốc thì giữ nguyên lần chặn."""
+    if not (d.features_snapshot or {}).get("enforced"):
+        return d
+    r = db.scalar(select(AccountRestriction)
+                  .where(AccountRestriction.user_id == d.user_id, AccountRestriction.created_at <= d.created_at)
+                  .order_by(AccountRestriction.id.desc()).limit(1))
+    origin = db.get(RiskDecision, r.decision_id) if r is not None and r.decision_id else None
+    return origin or d
+
+
 def eligible(db: Session, user: User) -> list[EligibleOut]:
     since = utcnow() - timedelta(days=APPEAL_WINDOW_DAYS)
     appealed = set(db.execute(
@@ -73,11 +87,14 @@ def eligible(db: Session, user: User) -> list[EligibleOut]:
     seen: set[tuple[str, int | None]] = set()
     items: list[EligibleOut] = []
     for d in risk.restrictive_decisions_for_user(db, user.id, since):
+        d = _root(db, d)
         for policy, _ in _policies(d.actions):
             key = (policy, d.order_id)
-            if key in seen or (d.id, policy) in appealed:
+            if key in seen:
                 continue
-            seen.add(key)
+            seen.add(key)  # lần mới nhất đã khiếu nại thì các lần cũ hơn cùng mục cũng coi như đã xử lý
+            if (d.id, policy) in appealed:
+                continue
             brief = order_service.order_brief(db, d.order_id) if d.order_id else None
             items.append(EligibleOut(
                 decision_id=d.public_id, policy=policy, label=_label(policy, d.actions), context=d.context,
@@ -92,6 +109,7 @@ def create(db: Session, user: User, decision_public_id: str, policy: str, messag
     # Không phải quyết định của mình thì báo "không tìm thấy" (không cho dò quyết định của người khác)
     if d is None or d.user_id != user.id:
         raise AppError("DECISION_NOT_FOUND", "Không tìm thấy lần bị hạn chế này.", 404)
+    d = _root(db, d)
     if policy not in [p for p, _ in _policies(d.actions)]:
         raise AppError("NOT_RESTRICTED", "Quyết định này không hạn chế mục bạn chọn.", 422)
     if d.created_at < utcnow() - timedelta(days=APPEAL_WINDOW_DAYS):
@@ -194,6 +212,8 @@ def resolve(db: Session, staff: User, code: str, outcome: str, response: str) ->
                         "exempt_days": EXEMPT_DAYS if outcome == m.ACCEPTED else None,
                         "order_status": order_status},
                  note=response)
+    verdict = "được chấp nhận" if outcome == m.ACCEPTED else "bị từ chối"
+    cases.note_appeal(db, a.decision_id, staff.id, f"Khiếu nại {a.appeal_code} {verdict}: {response}")
     db.commit()
     return get_appeal(db, code)
 
