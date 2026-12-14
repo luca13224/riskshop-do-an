@@ -50,7 +50,6 @@ Báo cáo ghi vào `docs/thuc_nghiem/mo_phong/v<phiên bản bộ dữ liệu>/`
 | `frontend/` | React, Vite, TypeScript, Tailwind, shadcn/ui: `shop/` (cửa hàng), `console/` (Risk Console) |
 | `scripts/` | Script bật, tắt, kiểm tra, chuẩn bị demo (bấm đúp `.bat`) |
 | `docs/` | Tài liệu dự án và kết quả thực nghiệm |
-| `.claude/` | Cấu hình và quy trình làm việc cho Claude Code |
 
 Vai trò từng file code: [docs/KIEN_TRUC.md](docs/KIEN_TRUC.md) mục 5.
 
@@ -68,10 +67,7 @@ Vai trò từng file code: [docs/KIEN_TRUC.md](docs/KIEN_TRUC.md) mục 5.
 | [docs/QUYET_DINH.md](docs/QUYET_DINH.md) | Các quyết định kiến trúc (ADR) |
 | [docs/KIEM_THU.md](docs/KIEM_THU.md) | Kiểm thử và kết quả thực nghiệm (kèm dữ liệu gốc trong `docs/thuc_nghiem/`) |
 | [docs/SO_TAY_VAN_HANH.md](docs/SO_TAY_VAN_HANH.md) | Vận hành, tài khoản demo, chuẩn bị demo, xử lý sự cố |
-| [docs/KICH_BAN_DEMO.md](docs/KICH_BAN_DEMO.md) | Kịch bản demo bảo vệ |
-| [docs/MACH_BAO_VE.md](docs/MACH_BAO_VE.md) | Câu chuyện bảo vệ chuẩn |
 | [docs/BAO_CAO_DAN_Y.md](docs/BAO_CAO_DAN_Y.md) | Dàn ý quyển báo cáo |
 | [docs/NHAT_KY_TIEN_DO.md](docs/NHAT_KY_TIEN_DO.md) | Nhật ký tiến độ từng phiên |
 | `docs/thuc_nghiem/` | Kết quả mô phỏng, đo tải, kiểm tra (bằng chứng, không sửa) |
-| `docs/tu_van/` | Bản tư vấn, rà soát, thiết kế (chưa phải quyết định) |
 | `docs/so_do/`, `docs/hinh_anh/` | Sơ đồ kiến trúc và luồng đặt hàng; nguồn ảnh sản phẩm |

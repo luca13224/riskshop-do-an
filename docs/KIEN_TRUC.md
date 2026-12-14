@@ -61,7 +61,6 @@ Ngoài ra có **khóa mua hàng**: tự khóa 24 giờ khi bị từ chối mà 
 | `backend/` | Máy chủ API (FastAPI, Python 3.11) + bộ máy đánh giá rủi ro + tiến trình xử lý nền + bộ mô phỏng |
 | `frontend/` | Giao diện React + TypeScript: cửa hàng (Shop) và Risk Console |
 | `docs/` | Tài liệu dự án và kết quả thực nghiệm (bản đồ ở README.md) |
-| `.claude/skills/` | Hướng dẫn quy trình cho Claude trong dự án (ADR, tổng kết phiên, chuẩn module...) |
 | `scripts/` | Script vận hành bấm đúp: `start` (bật), `stop` (tắt), `check` (kiểm tra), `prepare_demo` (dữ liệu demo); `.bat` gọi `.ps1` cùng tên, hàm dùng chung ở `common.ps1`. Xem [SO_TAY_VAN_HANH.md](SO_TAY_VAN_HANH.md) |
 
 ### 5.2. Backend: `backend/app/`

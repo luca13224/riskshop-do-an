@@ -50,3 +50,10 @@ output/
 
 # Lưu trữ bản cũ, bản sao lưu trước khi dọn: chỉ giữ trên máy
 _archive/
+
+# Tài liệu làm việc nội bộ (hướng dẫn trợ lý AI, kịch bản demo, lời bảo vệ, bản tư vấn): chỉ giữ trên máy
+.claude/
+CLAUDE.md
+docs/KICH_BAN_DEMO.md
+docs/MACH_BAO_VE.md
+docs/tu_van/
