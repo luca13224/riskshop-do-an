@@ -28,7 +28,7 @@ from sqlalchemy.orm import Session
 import app.models  # noqa: F401  (nạp đủ model để biết mọi bảng)
 from app.core.config import BACKEND_DIR, get_settings
 from app.core.db import Base, SessionLocal
-from app.core.time import utcnow
+from app.core.time import utcnow, vn_date_code
 from app.modules.auth import security
 from app.modules.auth.models import ADMIN, ANALYST, CUSTOMER, RISK_MANAGER, User
 from app.modules.catalog import seed as catalog_seed
@@ -89,7 +89,7 @@ def add_history(db: Session, user: User, product: Product, outcomes: list[str], 
     db.flush()
     for i, outcome in enumerate(outcomes):
         placed = user.created_at + timedelta(days=3 + i * 2)
-        code = (f"RS{placed:%y%m%d}{secrets.token_hex(3).upper()}" if demo_look
+        code = (f"RS{vn_date_code(placed)}{secrets.token_hex(3).upper()}" if demo_look
                 else f"RSSEED{user.id:02d}{i:03d}")
         order = Order(order_code=code, user_id=user.id, address_id=addr.id, status=outcome,
                       payment_method=COD, payment_status="PAID" if outcome == DELIVERED else "UNPAID",

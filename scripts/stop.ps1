@@ -22,8 +22,15 @@ foreach ($port in 8000, 5173) {
 Write-Step "Tắt worker"
 $workers = Get-WorkerProcess
 if (-not $workers) { Write-Ok "worker không chạy" } else {
+    # python.exe của venv tự sinh một tiến trình con, nên một worker hiện thành 2 tiến trình
     $workers | ForEach-Object { Stop-Tree $_.ProcessId }
-    Write-Ok "đã tắt $(@($workers).Count) worker"
+    Write-Ok "đã tắt worker"
 }
+
+# start.ps1 mở mỗi thành phần trong một cửa sổ "RiskShop ..." có -NoExit: tắt tiến trình rồi thì đóng nốt cửa sổ trống
+$windows = Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" -ErrorAction SilentlyContinue |
+    Where-Object { $_.CommandLine -like "*WindowTitle='RiskShop *" }
+$windows | ForEach-Object { Stop-Tree $_.ProcessId }
+if ($windows) { Write-Ok "đã đóng $(@($windows).Count) cửa sổ RiskShop" }
 Write-Host ""
 Write-Host "MariaDB vẫn chạy (cần cho lần bật sau). Tắt hẳn: D:\xampp\xampp-control.exe -> Stop ở dòng MySQL."

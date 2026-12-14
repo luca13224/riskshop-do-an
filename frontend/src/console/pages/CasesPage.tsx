@@ -1,3 +1,4 @@
+import { Ban } from "lucide-react"
 import { useState } from "react"
 import { Link } from "react-router"
 
@@ -90,6 +91,15 @@ export function CasesPage() {
                   </td>
                   <td className="px-3 py-2">
                     <ScoreBar score={c.max_score} />
+                    {c.account_locked && (
+                      <span
+                        className="mt-1 inline-flex items-center gap-1 rounded-md bg-rose-500/15 px-1.5 py-0.5 text-xs font-medium text-rose-700 dark:text-rose-300"
+                        title="Tài khoản bị khóa mua hàng (tự động hoặc do liên kết với tài khoản đang bị khóa), không phụ thuộc điểm"
+                      >
+                        <Ban className="size-3" aria-hidden />
+                        Đã khóa mua hàng
+                      </span>
+                    )}
                   </td>
                   <td className="px-3 py-2">
                     <CaseStatusBadge status={c.status} />

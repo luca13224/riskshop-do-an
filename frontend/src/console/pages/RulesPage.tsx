@@ -35,6 +35,16 @@ const STRENGTH = {
   },
 }
 
+// Có bậc nào được đánh dấu "mạnh" không (R07 bậc 0,30; R08 bậc 5 triệu): quy tắc "Vừa" nhưng bậc cao đủ để giữ đơn
+function hasStrongTier(value: unknown): boolean {
+  if (Array.isArray(value)) return value.some(hasStrongTier)
+  if (value && typeof value === "object") {
+    const o = value as Record<string, unknown>
+    return o.strength === "strong" || Object.values(o).some(hasStrongTier)
+  }
+  return false
+}
+
 export function RulesPage() {
   const { data: me } = useMe()
   const rules = useRules()
@@ -43,7 +53,9 @@ export function RulesPage() {
   return (
     <div className="grid gap-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Quy tắc rủi ro</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">
+          Quy tắc rủi ro
+        </h1>
         <p className="text-sm text-muted-foreground">
           Mỗi lần sửa tạo một phiên bản mới; quyết định cũ vẫn trỏ đúng phiên
           bản đã dùng lúc đó.
@@ -76,6 +88,8 @@ function RuleCard({ rule, canEdit }: { rule: Rule; canEdit: boolean }) {
   const save = useCreateRuleVersion()
   const versions = useRuleVersions(rule.code, open)
   const strength = STRENGTH[rule.strength]
+  const strongTier =
+    rule.strength !== "strong" && hasStrongTier(rule.active.params)
 
   function startEdit() {
     setDraft(structuredClone(rule.active.params))
@@ -112,6 +126,17 @@ function RuleCard({ rule, canEdit }: { rule: Rule; canEdit: boolean }) {
             >
               {strength.label}
             </span>
+            {strongTier && (
+              <span
+                className={cn(
+                  "rounded-md px-2 py-0.5 font-medium",
+                  STRENGTH.strong.tone
+                )}
+                title="Bậc cao nhất của quy tắc này được tính là tín hiệu mạnh, đủ điều kiện để giữ đơn chờ xác minh"
+              >
+                Bậc cao: Mạnh
+              </span>
+            )}
             {rule.policies.map((p) => (
               <span key={p} className="rounded-md border px-2 py-0.5">
                 {POLICY_LABELS[p as keyof typeof POLICY_LABELS] ?? p}
@@ -135,8 +160,9 @@ function RuleCard({ rule, canEdit }: { rule: Rule; canEdit: boolean }) {
         <CardContent className="grid gap-4 text-sm">
           <p className="text-xs text-muted-foreground">
             Áp dụng ở:{" "}
-            {rule.active.contexts.map((c) => CONTEXT_LABELS[c]).join(", ") || "chỉ điểm tin cậy tài khoản"} ·
-            Câu giải thích: "{rule.active.reason_template}"
+            {rule.active.contexts.map((c) => CONTEXT_LABELS[c]).join(", ") ||
+              "chỉ điểm tin cậy tài khoản"}{" "}
+            · Câu giải thích: "{rule.active.reason_template}"
           </p>
 
           <RuleParamsEditor
@@ -147,16 +173,28 @@ function RuleCard({ rule, canEdit }: { rule: Rule; canEdit: boolean }) {
           />
 
           {!editing && (
-            <Button variant="outline" size="sm" className="w-fit" onClick={startEdit}>
+            <Button
+              variant="outline"
+              size="sm"
+              className="w-fit"
+              onClick={startEdit}
+            >
               {canEdit ? <Pencil /> : <FlaskConical />}
               {canEdit ? "Sửa (tạo phiên bản mới)" : "Thử tham số khác"}
             </Button>
           )}
 
-          {editing && <BacktestPanel rule={rule} params={draft} enabled={enabled} />}
+          {editing && (
+            <BacktestPanel rule={rule} params={draft} enabled={enabled} />
+          )}
 
           {editing && !canEdit && (
-            <Button size="sm" variant="ghost" className="w-fit" onClick={() => setEditing(false)}>
+            <Button
+              size="sm"
+              variant="ghost"
+              className="w-fit"
+              onClick={() => setEditing(false)}
+            >
               Đóng
             </Button>
           )}

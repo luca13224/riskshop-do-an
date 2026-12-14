@@ -4,7 +4,7 @@ from datetime import timedelta
 
 from sqlalchemy import func, select, text
 
-from app.core.time import utcnow
+from app.core.time import utcnow, vn_date_code
 from app.modules.lab.reset import reset
 from app.modules.order.models import Order
 from app.modules.risk.models import RiskDecision
@@ -53,3 +53,12 @@ def test_old_cases_are_resolved_recent_ones_stay_open(db):
     assert old_open == []  # case của các ngày cũ đã được xử lý
     closed = [c for c in cases if c.closed_at]
     assert closed and all(c.closed_at > c.opened_at for c in closed)
+
+    # Ngày trong mã khớp ngày mở / ngày đặt (giờ VN), không mang ngày chạy script
+    assert all(c.case_code[2:8] == vn_date_code(c.opened_at) for c in cases)
+    orders = db.scalars(select(Order).where(Order.order_code.not_like("RSSEED%"))).all()
+    assert orders and all(o.order_code[2:8] == vn_date_code(o.created_at) for o in orders)
+    # Nhật ký hoạt động vẫn trỏ đúng hồ sơ sau khi đổi mã
+    codes = {c.case_code for c in cases}
+    audit_refs = {r for (r,) in db.execute(text("SELECT entity_id FROM audit_logs WHERE entity_type = 'case'"))}
+    assert audit_refs and audit_refs <= codes

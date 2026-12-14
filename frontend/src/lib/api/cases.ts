@@ -16,6 +16,7 @@ export interface CaseSummary {
   primary_user_email: string // đã che sẵn ở backend
   decision_count: number
   max_score: number
+  account_locked: boolean
   assigned_to_name: string | null
   opened_at: string
   closed_at: string | null

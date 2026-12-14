@@ -6,7 +6,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import func, select
 
 from app.core import jobs
-from app.core.time import utcnow
+from app.core.time import utcnow, vn_date_code
 from app.main import app
 from app.modules.audit.models import AuditLog
 from app.modules.auth import service as auth_service
@@ -15,6 +15,7 @@ from app.modules.cases.models import RiskCase
 from app.modules.catalog.models import Product
 from app.modules.order.models import COD
 from tests.test_risk_scenarios import browse, checkout, customer, shop  # noqa: F401 (fixture shop)
+from tests.test_restrictions import bad_cod_customer
 from worker.main import register_handlers
 
 register_handlers()
@@ -68,6 +69,20 @@ def test_farm_opens_one_cluster_case_and_attaches_more(shop, db):
     assert detail["decision_count"] == 2
     assert len(detail["linked_accounts"]) == 6  # cả cụm tài khoản trên cùng thiết bị
     assert detail["decisions"][0]["hits"]
+    # Ngày trong mã hồ sơ theo giờ Việt Nam; farm chỉ bị gỡ mã nên không gắn nhãn khóa mua hàng
+    assert case.case_code[2:8] == vn_date_code()
+    (summary,) = staff.get("/api/console/cases").json()
+    assert summary["account_locked"] is False
+
+
+def test_case_list_marks_accounts_locked_from_buying(shop, db):
+    c = bad_cod_customer(db, "khoa@example.com")
+    for _ in range(4):  # lần thứ 4 bị từ chối -> khóa mua 24 giờ, quyết định CHẶN, mở hồ sơ
+        checkout(c, COD)
+    run_jobs(db)
+    staff = staff_client(db, "an@riskshop.test")
+    (summary,) = staff.get("/api/console/cases").json()
+    assert summary["account_locked"] is True
 
 
 def test_review_order_opens_cod_case(shop, db):

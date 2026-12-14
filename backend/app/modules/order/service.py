@@ -18,7 +18,7 @@ from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
 from app.core.search import LIKE_ESCAPE, contains_pattern
-from app.core.time import utcnow
+from app.core.time import utcnow, vn_date_code
 from app.modules.auth.models import User
 from app.modules.auth.service import ClientContext
 from app.modules.cart import service as cart
@@ -100,7 +100,7 @@ def _save_address(db: Session, user: User, a: AddressIn) -> int:
 
 def _new_order_code() -> str:
     alphabet = string.ascii_uppercase + string.digits
-    return "RS" + utcnow().strftime("%y%m%d") + "".join(secrets.choice(alphabet) for _ in range(6))
+    return "RS" + vn_date_code() + "".join(secrets.choice(alphabet) for _ in range(6))
 
 
 def checkout(

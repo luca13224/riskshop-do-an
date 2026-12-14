@@ -16,6 +16,7 @@ class CaseSummaryOut(BaseModel):
     primary_user_email: MaskedEmail
     decision_count: int
     max_score: int
+    account_locked: bool = False  # có quyết định kèm khóa mua hàng
     assigned_to_name: str | None
     opened_at: datetime
     closed_at: datetime | None

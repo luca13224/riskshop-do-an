@@ -89,6 +89,21 @@ def _shift_user(db: Session, user_id: int, seconds: int, marks: dict[str, int], 
                     "WHERE c.primary_user_id = :u AND ca.id > :m"), {**p, "m": marks["case_actions"]})
 
 
+def _redate_codes(db: Session, first: dict[str, int]) -> None:
+    """Mã đơn (RS…) và mã hồ sơ (CS…) mang ngày lúc script chạy. Sau khi dời bản ghi về quá khứ thì đổi
+    phần ngày trong mã cho khớp ngày tạo (giờ Việt Nam), để Console không hiện "CS<hôm nay>" mở từ tuần trước.
+    Phần ngẫu nhiên phía sau giữ nguyên nên mã vẫn không trùng. Nhật ký hoạt động trỏ tới hồ sơ bằng mã nên đổi theo."""
+    new_case = ("CONCAT('CS', DATE_FORMAT(DATE_ADD(c.opened_at, INTERVAL 7 HOUR), '%y%m%d'), "
+                "SUBSTRING(c.case_code, 9))")
+    db.execute(text("UPDATE audit_logs a JOIN risk_cases c ON a.entity_type = 'case' AND a.entity_id = c.case_code "
+                    f"SET a.entity_id = {new_case} WHERE c.id > :m"), {"m": first["risk_cases"]})
+    db.execute(text(f"UPDATE risk_cases c SET c.case_code = {new_case} WHERE c.id > :m"), {"m": first["risk_cases"]})
+    db.execute(text("UPDATE orders SET order_code = CONCAT('RS', DATE_FORMAT(DATE_ADD(created_at, INTERVAL 7 HOUR), "
+                    "'%y%m%d'), SUBSTRING(order_code, 9)) WHERE id > :m AND order_code NOT LIKE 'RSSEED%'"),
+               {"m": first["orders"]})
+    db.commit()
+
+
 def run(days: int, seed: int, per_day: float, progress=print, session_factory=SessionLocal) -> dict:
     rng = random.Random(seed)
     register_handlers()
@@ -116,6 +131,7 @@ def run(days: int, seed: int, per_day: float, progress=print, session_factory=Se
     try:
         actions = Actions(db, skus)
         today_vn = (utcnow() + VN).date()
+        first = {t: _max_id(db, t) for t in ("orders", "risk_cases")}
         for d in range(days, 0, -1):
             day_vn = today_vn - timedelta(days=d)
             marks = {t: _max_id(db, t) for t in
@@ -189,6 +205,7 @@ def run(days: int, seed: int, per_day: float, progress=print, session_factory=Se
             totals["accounts"] += len(accounts)
             totals["orders"] += n_orders
             progress(f"  {day_vn:%d/%m}: {len(accounts)} khách, {n_orders} đơn")
+        _redate_codes(db, first)
         catalog_seed.seed(db)  # trả tồn kho về số chuẩn
         totals["server_errors"] = actions.errors[:5]
         return totals

@@ -18,7 +18,7 @@ if (Test-Port 8000) { Write-Ok "đang chạy" } else {
     else { Write-Bad "backend chưa trả lời: xem cửa sổ 'RiskShop backend' để biết lỗi"; exit 1 }
 }
 
-Write-Step "3/4 Worker (việc nền: mở case, Attack Lab)"
+Write-Step "3/4 Worker (việc nền: mở hồ sơ rủi ro, Mô phỏng tấn công)"
 if (Get-WorkerProcess) { Write-Ok "đang chạy" } else {
     Start-Process powershell -ArgumentList "-NoExit", "-Command",
         "`$host.UI.RawUI.WindowTitle='RiskShop worker'; Set-Location '$Backend'; & '$Python' -m worker.main"

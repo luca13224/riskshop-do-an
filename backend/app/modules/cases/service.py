@@ -16,7 +16,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
-from app.core.time import utcnow
+from app.core.time import utcnow, vn_date_code
 from app.modules.audit import service as audit
 from app.modules.auth import service as auth_service
 from app.modules.auth.models import User
@@ -27,7 +27,7 @@ from app.modules.risk import service as risk
 
 
 def _new_code() -> str:
-    return "CS" + utcnow().strftime("%y%m%d") + "".join(secrets.choice(string.ascii_uppercase + string.digits)
+    return "CS" + vn_date_code() + "".join(secrets.choice(string.ascii_uppercase + string.digits)
                                                          for _ in range(5))
 
 
@@ -92,6 +92,15 @@ def _summaries(db: Session, cases: list[m.RiskCase]) -> list[CaseSummaryOut]:
                 .group_by(m.CaseDecision.case_id)
             )
         }
+    # Hồ sơ có quyết định kèm khóa mua hàng (bị khóa tự động hoặc né khóa): điểm chính sách có thể thấp,
+    # nên danh sách cần nhãn riêng để chuyên viên không đọc nhầm là rủi ro thấp
+    locked = {
+        case_id for case_id, actions in db.execute(
+            select(m.CaseDecision.case_id, risk.RiskDecision.actions)
+            .join(risk.RiskDecision, risk.RiskDecision.id == m.CaseDecision.decision_id)
+            .where(m.CaseDecision.case_id.in_(ids))
+        ) if (actions or {}).get("restrict_account")
+    } if ids else set()
     users = {u.id: u for u in db.scalars(
         select(User).where(User.id.in_({c.primary_user_id for c in cases} | {c.assigned_to for c in cases if c.assigned_to}))
     )} if cases else {}
@@ -105,6 +114,7 @@ def _summaries(db: Session, cases: list[m.RiskCase]) -> list[CaseSummaryOut]:
             primary_user_email=users[c.primary_user_id].email,
             decision_count=stats.get(c.id, (0, 0))[0],
             max_score=stats.get(c.id, (0, 0))[1] or 0,
+            account_locked=c.id in locked,
             assigned_to_name=users[c.assigned_to].full_name if c.assigned_to else None,
             opened_at=c.opened_at,
             closed_at=c.closed_at,
