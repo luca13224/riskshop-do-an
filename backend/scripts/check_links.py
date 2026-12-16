@@ -4,7 +4,7 @@
 
 Quét mọi file .md đang được git theo dõi:
 - link Markdown [chữ](đường/dẫn) trỏ tới file trong repo (bỏ qua http, mailto, #neo);
-- đường dẫn trong dấu `...` bắt đầu bằng docs/, backend/, frontend/ hoặc .claude/.
+- đường dẫn trong dấu `...` bắt đầu bằng docs/, backend/, frontend/ .
 Đường dẫn tương đối tính từ thư mục chứa file .md, rồi thử thêm từ gốc repo. Có chỗ hỏng thì trả mã lỗi 1.
 """
 
@@ -15,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 MD_LINK = re.compile(r"\]\(([^)\s]+)\)")
-CODE_PATH = re.compile(r"`((?:docs|backend|frontend|\.claude)/[^`*<>\s]+)`")
+CODE_PATH = re.compile(r"`((?:docs|backend|frontend)/[^`*<>\s]+)`")
 SKIP = ("http://", "https://", "mailto:", "#")
 # File được nhắc tới nhưng chỉ tạo khi cần (không tính là link hỏng)
 PLANNED = {"docs/KIEM_TRA_BAO_MAT.md", "docs/tu_van/LUYEN_BAO_VE.md"}

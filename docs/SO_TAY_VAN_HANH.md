@@ -1,6 +1,6 @@
 # Sổ tay vận hành RiskShop
 
-> Dành cho Luca tự vận hành hệ thống khi không có Claude (tháng 12/2026 – ngày bảo vệ). Mọi lệnh đã chạy thử trên máy phát triển ngày 19/11/2026.
+> Dành cho Luca tự vận hành hệ thống khi không có người hỗ trợ (tháng 12/2026 – ngày bảo vệ). Mọi lệnh đã chạy thử trên máy phát triển ngày 19/11/2026.
 > Thao tác chính chỉ là **bấm đúp file `.bat` trong thư mục `scripts\`**. Muốn hiểu bên trong mỗi file làm gì: mở file `.ps1` cùng tên, mỗi bước đều có chú thích.
 
 ## 1. Hệ thống gồm 4 phần

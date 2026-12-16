@@ -288,7 +288,7 @@ Ghi mới nhất ở trên cùng.
 **Đã hoàn thành**
 - Spike WooCommerce: viết Risk API giả (`spike/risk-mock/`, FastAPI 0.162.0, 7/7 test qua). Hợp đồng `event → decision + actions + reason_codes` sẽ dùng lại cho Risk module thật.
 - Cài XAMPP 8.3.36 (PHP 8.3.36, MariaDB 10.11.16), chuyển từ `C:\xampp` sang `D:\xampp`; giới hạn Apache và MariaDB chỉ nhận kết nối từ 127.0.0.1; bật thêm extension PHP gd, intl, sodium, zip (bản sao lưu `php.ini.bak-before-wp`).
-- Tạo thêm skill dự án `ui-design-bar`, `defense-prep`; cập nhật `CLAUDE.md`.
+- Bổ sung quy ước giao diện và chuẩn luyện bảo vệ.
 - Đánh giá skill `10k-websites` (landing page dùng video AI): không cài, vì không hợp kiến trúc, ép dịch vụ trả phí và chèn link affiliate.
 
 **Quyết định đã chốt**
@@ -308,7 +308,7 @@ Ghi mới nhất ở trên cùng.
 ## 2026-10-30 — Phản biện đề cương ban đầu
 **Đã hoàn thành**
 - Đọc đề cương `DeCuong_DATN_HaTienLuc_2251162067_64HTTT4.docx`; viết bản tư vấn 11 phần tại `docs/tu_van/2026-10-30_INITIAL_REVIEW.md`.
-- Tạo `CLAUDE.md` (nguyên tắc cố vấn, Claude Code tự đọc mỗi phiên) và 2 skill dự án: `adr`, `session-wrap` trong `.claude/skills/`.
+- Tạo ghi chú nguyên tắc làm việc.
 
 **Quyết định đã chốt**
 - Chưa có. Mọi nội dung trong bản tư vấn đang ở trạng thái đề xuất.

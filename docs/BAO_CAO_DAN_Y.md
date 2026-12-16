@@ -2,7 +2,7 @@
 
 > Bản dàn ý v1 (2026-10-31). **Cần xác nhận với GVHD:** mẫu trình bày của Khoa (số chương, cỡ chữ, cách đánh số hình/bảng), số trang mong muốn, và các điều chỉnh so với đề cương (mục 0).
 > Ký hiệu nguồn: **[docs]** viết lại từ tài liệu đã có trong repo · **[đo]** số liệu đã đo, có file kết quả · **[XM]** cần tìm và kiểm chứng tài liệu tham khảo thật, KHÔNG bịa · **[viết mới]** chưa có tư liệu.
-> Hình vẽ: **[A]** vẽ bằng Archify (`.claude/skills/archify`, HTML tương tác + xuất PNG) · **[UI]** chụp màn hình sản phẩm.
+> Hình vẽ: **[A]** vẽ bằng công cụ sơ đồ (HTML tương tác + xuất PNG) · **[UI]** chụp màn hình sản phẩm.
 
 **Tên đề tài:** Xây dựng hệ thống kiểm soát rủi ro và ngăn ngừa lạm dụng chính sách trên sàn thương mại điện tử.
 
@@ -44,7 +44,7 @@
 
 ## Chương 2. Phân tích và thiết kế hệ thống (~20–25 trang)
 2.1. **Bài toán nghiệp vụ và tác nhân:** khách hàng, chuyên viên rủi ro, quản lý rủi ro, quản trị viên; quy trình mua hàng có kiểm soát rủi ro. **[docs]** KICH_BAN_DEMO. Hình: quy trình nghiệp vụ tổng thể **[A] workflow**.
-2.2. **Yêu cầu chức năng và phi chức năng:** bảng yêu cầu. **[viết mới]** từ KICH_BAN_DEMO "Phạm vi MVP" (YEU_CAU.md đang trống, cần bổ sung). Biểu đồ use hồ sơ **[viết mới]** (Archify không vẽ use hồ sơ UML: dùng PlantUML hoặc draw.io).
+2.2. **Yêu cầu chức năng và phi chức năng:** bảng yêu cầu. **[viết mới]** từ KICH_BAN_DEMO "Phạm vi MVP" (YEU_CAU.md đang trống, cần bổ sung). Biểu đồ use hồ sơ **[viết mới]** (công cụ sơ đồ không vẽ use hồ sơ UML: dùng PlantUML hoặc draw.io).
 2.3. **Kiến trúc tổng thể:** modular monolith; các module và ranh giới; tiến trình xử lý nền; Risk đọc chỉ đọc qua kho đặc trưng. **[docs]** KIEN_TRUC, ADR-003, ADR-004. Hình: kiến trúc **[A] architecture** (vẽ từ mã nguồn).
 2.4. **Thiết kế bộ máy đánh giá rủi ro:**
   - 3 điểm kiểm soát: áp mã giảm giá, chọn thanh toán, đặt hàng. Hình: tuần tự đặt hàng có chấm điểm **[A] sequence**.

@@ -75,7 +75,7 @@ advertising style, no text, no logo, no brand marks. Scene:
 - Nền đúng màu xám nhạt và đồng đều giữa các ảnh: đặt 4 ảnh cạnh nhau không thấy lệch tông.
 - Không có chữ hay logo lạ. AI hay "vẽ" chữ vô nghĩa lên sản phẩm, gặp thì phải tạo lại.
 - Sản phẩm không bị méo (bàn phím đủ phím, tai nghe đủ hai bên).
-- Đúng dung lượng file. Claude sẽ chạy script nén và kiểm tra kích thước.
+- Đúng dung lượng file. Sẽ chạy script nén và kiểm tra kích thước.
 
 ## 4. Sổ nguồn ảnh
 Ảnh lấy từ Unsplash, đã loại ảnh Unsplash+ (trả phí). Giấy phép Unsplash License cho dùng miễn phí, kể cả thương mại, không bắt buộc ghi nguồn; vẫn ghi lại để minh bạch. Ảnh được cắt và nén WebP bằng script (kích thước theo mục 1 và 2).

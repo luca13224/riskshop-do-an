@@ -110,4 +110,4 @@
 | UC-08 | Quản trị viên | Chạy kịch bản Mô phỏng tấn công | FR-31 |
 | UC-09 | Quản lý rủi ro | Xem báo cáo KPI và nhật ký hoạt động | FR-29, FR-30 |
 
-Biểu đồ use hồ sơ: vẽ bằng PlantUML hoặc draw.io khi viết Chương 2.2 (Archify không có kiểu use hồ sơ UML).
+Biểu đồ use hồ sơ: vẽ bằng PlantUML hoặc draw.io khi viết Chương 2.2.

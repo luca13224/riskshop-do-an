@@ -38,12 +38,8 @@ desktop.ini
 # File tạm của Office
 ~$*
 
-# Skill bên ngoài cài từ skills-lock.json (không commit mã của người khác vào repo)
-.claude/skills/archify/
-
 # Bản báo cáo nộp trường có thông tin cá nhân: chỉ giữ trên máy
 docs/bao-cao/
-.claude/skills/ppt-master/
 
 # Slide bảo vệ, lời thuyết trình: có họ tên, lớp nên chỉ giữ trên máy
 output/
@@ -51,9 +47,3 @@ output/
 # Lưu trữ bản cũ, bản sao lưu trước khi dọn: chỉ giữ trên máy
 _archive/
 
-# Tài liệu làm việc nội bộ (hướng dẫn trợ lý AI, kịch bản demo, lời bảo vệ, bản tư vấn): chỉ giữ trên máy
-.claude/
-CLAUDE.md
-docs/KICH_BAN_DEMO.md
-docs/MACH_BAO_VE.md
-docs/tu_van/
